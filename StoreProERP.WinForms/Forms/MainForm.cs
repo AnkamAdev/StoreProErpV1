@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Microsoft.Extensions.DependencyInjection;
+using StoreProERP.Infrastructure.Session;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -15,6 +17,53 @@ namespace StoreProERP.Forms
         public MainForm()
         {
             InitializeComponent();
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            lblCurrentUser.Text = $"User : {SessionManager.Current?.FullName}";
+
+            lblDatabase.Text = "Database : Connected";
+
+            lblStatus.Text = "Ready";
+
+            base.OnLoad(e);
+
+            if (SessionManager.Current != null)
+            {
+                Text = $"StorePro ERP v1.0 - Welcome {SessionManager.Current.FullName}";
+            }
+        }
+
+        private void helpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tmrClock_Tick(object sender, EventArgs e)
+        {
+            lblDate.Text = DateTime.Now.ToString("dd-MMM-yyyy  hh:mm:ss tt");
+        }
+
+        private void logoutToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SessionManager.Logout();
+
+            Hide();
+
+            var loginForm =
+                Program.AppHost!
+                       .Services
+                       .GetRequiredService<LoginForm>();
+
+            loginForm.ShowDialog();
+
+            Close();
+        }
+
+        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
         }
     }
 }

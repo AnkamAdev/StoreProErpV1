@@ -24,5 +24,15 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         entity.Property(e => e.FullName)
               .HasMaxLength(100)
               .IsRequired();
+
+        entity.Property(e => e.PasswordSalt)
+              .HasMaxLength(200)
+              .IsRequired();
+
+        entity.Property(e => e.Email)
+              .HasMaxLength(100);
+
+        entity.Property(e => e.LastLoginDate);
     }
+
 }

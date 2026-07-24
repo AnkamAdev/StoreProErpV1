@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StoreProERP.Data\StoreProERP.Data.csproj" />
+    <ProjectReference Include="..\StoreProERP.Services\StoreProERP.Services.csproj" />
     <ProjectReference Include="..\StoreProERP.Shared\StoreProERP.Shared.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Session\SessionManager.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StoreProERP.Data\StoreProERP.Data.csproj" />
+    <ProjectReference Include="..\StoreProERP.Shared\StoreProERP.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Customers\" />
+    <Folder Include="Inventory\" />
+    <Folder Include="Purchases\" />
+    <Folder Include="Sales\" />
+    <Folder Include="Suppliers\" />
+    <Folder Include="Products\" />
+  </ItemGroup>
+
+</Project>
