@@ -56,12 +56,28 @@ public class CategoryService : ICategoryService
 
     public async Task<bool> ExistsAsync(string categoryName)
     {
+        string name = categoryName.Trim().ToUpper();
+
         return await _context.Categories
-            .AnyAsync(c => c.CategoryName == categoryName.Trim());
+            .AnyAsync(c => c.CategoryName.ToUpper() == name);
     }
 
+    public async Task<bool> ExistsAsync(
+    string categoryName,
+    int excludeCategoryId)
+    {
+        string name = categoryName.Trim().ToUpper();
+
+        return await _context.Categories
+            .AnyAsync(c =>
+                c.CategoryId != excludeCategoryId &&
+                c.CategoryName.ToUpper() == name);
+    }
     public async Task<ServiceResult> AddAsync(CategoryDto dto)
     {
+        dto.CategoryName = dto.CategoryName.Trim();
+        dto.Description = dto.Description?.Trim();
+
         if (await ExistsAsync(dto.CategoryName))
         {
             return ServiceResult.Fail("Category already exists.");
@@ -70,7 +86,7 @@ public class CategoryService : ICategoryService
         var entity = new Category
         {
             CategoryName = dto.CategoryName.Trim(),
-            Description = dto.Description,
+            Description = dto.Description?.Trim(),
             IsActive = dto.IsActive,
             CreatedDate = DateTime.Now
         };
@@ -84,12 +100,15 @@ public class CategoryService : ICategoryService
 
     public async Task<ServiceResult> UpdateAsync(CategoryDto dto)
     {
+        dto.CategoryName = dto.CategoryName.Trim();
+        dto.Description = dto.Description?.Trim();
         var entity = await _context.Categories
             .FindAsync(dto.CategoryId);
 
-        if (entity == null)
+        if (await ExistsAsync(dto.CategoryName, dto.CategoryId))
         {
-            return ServiceResult.Fail("Category not found.");
+            return ServiceResult.Fail(
+                "Another category with the same name already exists.");
         }
 
         bool duplicateExists = await _context.Categories.AnyAsync(c =>
@@ -143,4 +162,29 @@ public class CategoryService : ICategoryService
             })
             .ToListAsync();
     }
+
+    public async Task<ServiceResult> DeactivateAsync(int categoryId)
+    {
+        var category = await _context.Categories
+            .FindAsync(categoryId);
+
+        if (category == null)
+        {
+            return ServiceResult.Fail("Category not found.");
+        }
+
+        if (!category.IsActive)
+        {
+            return ServiceResult.Fail("Category is already inactive.");
+        }
+
+        category.IsActive = false;
+        category.ModifiedDate = DateTime.Now;
+
+        await _context.SaveChangesAsync();
+
+        return ServiceResult.Ok("Category deactivated successfully.");
+    }
+
+
 }

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using StoreProERP.Data.Context;
 using StoreProERP.Forms;
+using StoreProERP.Forms.Master;
 using StoreProERP.Services.Authentication;
 using StoreProERP.Services.DependencyInjection;
 using StoreProERP.Services.Interfaces;
@@ -37,7 +38,7 @@ internal static class Program
 
                 services.AddStoreProServices();
                 services.AddStoreProForms();
-                services.AddSingleton<UserSettingsService>();
+                services.AddSingleton<UserSettingsService>();                
 
             })
             .Build();

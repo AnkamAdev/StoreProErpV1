@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using StoreProERP.Forms.Master;
 using StoreProERP.Infrastructure.Session;
 using System;
 using System.Collections.Generic;
@@ -64,6 +65,27 @@ namespace StoreProERP.Forms
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Application.Exit();
+        }
+
+        private void categoriesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+        .OfType<CategoryForm>()
+        .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                              .Services
+                              .GetRequiredService<CategoryForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
         }
     }
 }

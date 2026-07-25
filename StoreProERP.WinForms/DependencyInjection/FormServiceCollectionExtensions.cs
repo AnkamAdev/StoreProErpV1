@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StoreProERP.Forms;
+using StoreProERP.Forms.Master;
 
 public static class FormServiceCollectionExtensions
 {
@@ -8,6 +9,7 @@ public static class FormServiceCollectionExtensions
     {
         services.AddTransient<LoginForm>();
         services.AddTransient<MainForm>();
+        services.AddTransient<CategoryForm>();
 
         return services;
     }
