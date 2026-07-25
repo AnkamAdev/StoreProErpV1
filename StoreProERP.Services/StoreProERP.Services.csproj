@@ -21,7 +21,6 @@
     <Folder Include="Purchases\" />
     <Folder Include="Sales\" />
     <Folder Include="Suppliers\" />
-    <Folder Include="Products\" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,40 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace StoreProERP.Data.Entities;
+
+public class Product
+{
+    public int ProductId { get; set; }
+
+    [Required]
+    [MaxLength(30)]
+    public string ProductCode { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(150)]
+    public string ProductName { get; set; } = string.Empty;
+
+    public int CategoryId { get; set; }
+
+    [MaxLength(50)]
+    public string? Barcode { get; set; }
+
+    public decimal PurchasePrice { get; set; }
+
+    public decimal SellingPrice { get; set; }
+
+    public int ReorderLevel { get; set; }
+
+    public decimal CurrentStock { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedDate { get; set; }
+
+    public DateTime? ModifiedDate { get; set; }
+
+    public Category? Category { get; set; }
+
+    [MaxLength(500)]
+    public string? ImagePath { get; set; }
+}

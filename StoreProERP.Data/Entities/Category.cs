@@ -13,4 +13,6 @@ public class Category
     public DateTime CreatedDate { get; set; }
 
     public DateTime? ModifiedDate { get; set; }
+    public ICollection<Product> Products { get; set; }
+    = new List<Product>();
 }

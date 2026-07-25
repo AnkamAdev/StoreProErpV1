@@ -3,6 +3,7 @@ using StoreProERP.Services.Authentication;
 using StoreProERP.Services.Categories;
 using StoreProERP.Services.Initialization;
 using StoreProERP.Services.Interfaces;
+using StoreProERP.Services.Products;
 
 namespace StoreProERP.Services.DependencyInjection;
 
@@ -14,6 +15,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IDatabaseSeeder, DatabaseSeeder>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IProductService, ProductService>();
 
         return services;
     }

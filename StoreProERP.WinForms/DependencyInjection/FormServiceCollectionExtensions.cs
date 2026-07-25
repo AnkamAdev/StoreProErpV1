@@ -10,6 +10,7 @@ public static class FormServiceCollectionExtensions
         services.AddTransient<LoginForm>();
         services.AddTransient<MainForm>();
         services.AddTransient<CategoryForm>();
+        services.AddTransient<ProductForm>();
 
         return services;
     }

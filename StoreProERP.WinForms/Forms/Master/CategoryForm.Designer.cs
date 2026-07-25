@@ -99,7 +99,7 @@
             // 
             btnNew.Location = new Point(12, 175);
             btnNew.Name = "btnNew";
-            btnNew.Size = new Size(75, 28);
+            btnNew.Size = new Size(75, 38);
             btnNew.TabIndex = 5;
             btnNew.Text = "New";
             btnNew.UseVisualStyleBackColor = true;
@@ -107,9 +107,9 @@
             // 
             // btnSave
             // 
-            btnSave.Location = new Point(103, 175);
+            btnSave.Location = new Point(93, 175);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(75, 28);
+            btnSave.Size = new Size(75, 38);
             btnSave.TabIndex = 6;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = true;
@@ -117,9 +117,9 @@
             // 
             // btnUpdate
             // 
-            btnUpdate.Location = new Point(184, 175);
+            btnUpdate.Location = new Point(174, 175);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(75, 28);
+            btnUpdate.Size = new Size(97, 38);
             btnUpdate.TabIndex = 7;
             btnUpdate.Text = "Update";
             btnUpdate.UseVisualStyleBackColor = true;
@@ -129,7 +129,7 @@
             // 
             btnDelete.Location = new Point(276, 175);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(75, 28);
+            btnDelete.Size = new Size(75, 38);
             btnDelete.TabIndex = 8;
             btnDelete.Text = "Delete";
             btnDelete.UseVisualStyleBackColor = true;
@@ -139,7 +139,7 @@
             // 
             btnRefresh.Location = new Point(357, 175);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(75, 28);
+            btnRefresh.Size = new Size(92, 38);
             btnRefresh.TabIndex = 9;
             btnRefresh.Text = "Refresh";
             btnRefresh.UseVisualStyleBackColor = true;
@@ -149,7 +149,7 @@
             // 
             btnClose.Location = new Point(455, 175);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(75, 28);
+            btnClose.Size = new Size(75, 38);
             btnClose.TabIndex = 10;
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
