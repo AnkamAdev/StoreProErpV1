@@ -57,4 +57,6 @@ public static class ImageStorageHelper
             AppDomain.CurrentDomain.BaseDirectory,
             relativePath);
     }
+
+
 }

@@ -148,6 +148,7 @@
             customersToolStripMenuItem.Name = "customersToolStripMenuItem";
             customersToolStripMenuItem.Size = new Size(270, 34);
             customersToolStripMenuItem.Text = "Customers";
+            customersToolStripMenuItem.Click += customersToolStripMenuItem_Click;
             // 
             // suppliersToolStripMenuItem
             // 

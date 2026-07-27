@@ -108,5 +108,26 @@ namespace StoreProERP.Forms
 
             form.Show();
         }
+
+        private void customersToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+                  .OfType<CustomerForm>()
+                  .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                              .Services
+                              .GetRequiredService<CustomerForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
     }
 }

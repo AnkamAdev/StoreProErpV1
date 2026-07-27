@@ -1,4 +1,5 @@
 ﻿using StoreProERP.Forms.Common;
+using StoreProERP.Helpers;
 using StoreProERP.Infrastructure.Helpers;
 using StoreProERP.Services.Categories;
 using StoreProERP.Services.DTOs.Products;
@@ -214,6 +215,7 @@ namespace StoreProERP.Forms.Master
             {
                 picProduct.Image = null;
             }
+            //ConfigureProductGrid();
             UpdateButtonStates();
         }
 
@@ -475,6 +477,31 @@ namespace StoreProERP.Forms.Master
             using var ms = new MemoryStream(bytes);
 
             return Image.FromStream(ms);
+        }
+
+        private void ConfigureProductGrid()
+        {
+            DataGridViewHelper.ApplyStandardSettings(dgvProducts);
+
+            DataGridViewHelper.HideColumns(
+                dgvProducts,
+                "ProductId",
+                "CategoryId",
+                "ImagePath");
+
+            DataGridViewHelper.SetHeaderText(
+                dgvProducts,
+                new Dictionary<string, string>
+                {
+            { "ProductCode", "Code" },
+            { "ProductName", "Product" },
+            { "SellingPrice", "Price" }
+                });
+
+            DataGridViewHelper.FormatCurrencyColumns(
+                dgvProducts,
+                "PurchasePrice",
+                "SellingPrice");
         }
     }
 }

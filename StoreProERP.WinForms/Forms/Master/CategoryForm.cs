@@ -1,4 +1,5 @@
 ﻿using StoreProERP.Forms.Common;
+using StoreProERP.Helpers;
 using StoreProERP.Services.Categories;
 using StoreProERP.Services.DTOs.Categories;
 using System;
@@ -270,8 +271,26 @@ namespace StoreProERP.Forms.Master
             txtDescription.Text = dto.Description;
 
             chkIsActive.Checked = dto.IsActive;
-
+           // ConfigureCategoryGrid();
             UpdateButtonStates();
+        }
+
+        private void ConfigureCategoryGrid()
+        {
+            DataGridViewHelper.ApplyStandardSettings(dgvCategories);
+
+            DataGridViewHelper.HideColumns(
+                dgvCategories,
+                "CategoryId");
+
+            DataGridViewHelper.SetHeaderText(
+                dgvCategories,
+                new Dictionary<string, string>
+                {
+            { "CategoryName", "Category" },
+            { "Description", "Description" },
+            { "IsActive", "Active" }
+                });
         }
     }
 }
