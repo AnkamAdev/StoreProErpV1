@@ -9,6 +9,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -22,6 +23,10 @@ namespace StoreProERP.Forms.Master
         private int _selectedCustomerId;
 
         private string? _selectedImageFile;
+
+        private readonly BindingSource _customerBindingSource = new();
+
+        private List<CustomerDto> _customers = new();
 
         public CustomerForm(ICustomerService customerService)
         {
@@ -76,7 +81,10 @@ namespace StoreProERP.Forms.Master
             btnSave.Enabled = true;
             btnUpdate.Enabled = false;
             btnDelete.Enabled = false;
-            txtCustomerName.Focus();
+            BeginInvoke(() =>
+            {
+                txtCustomerName.Focus();
+            });
 
             dgvCustomers.ClearSelection();
             _selectedCustomerId = 0;
@@ -94,19 +102,20 @@ namespace StoreProERP.Forms.Master
                 return;
             }
 
-            dgvCustomers.DataSource = result.Data;
+            _customers = result.Data;
+
+            _customerBindingSource.DataSource = _customers;
+
+            dgvCustomers.DataSource = _customerBindingSource;
 
             ConfigureCustomerGrid();
 
             UpdateRecordCount();
         }
 
-
-
         private void UpdateRecordCount()
         {
-            lblRecordCount.Text =
-                $"Records : {dgvCustomers.Rows.Count}";
+            lblRecordCount.Text = $"Records : {_customerBindingSource.Count}";
         }
 
         private void ConfigureCustomerGrid()
@@ -139,6 +148,10 @@ namespace StoreProERP.Forms.Master
                 dgvCustomers,
                 "CreditLimit",
                 "OpeningBalance");
+
+            DataGridViewHelper.FormatBooleanColumn(
+                 dgvCustomers,
+                 "IsActive");
         }
 
         private async void btnSave_Click(object sender, EventArgs e)
@@ -163,6 +176,7 @@ namespace StoreProERP.Forms.Master
             ResetForm();
 
             await GenerateCustomerCodeAsync();
+            txtCustomerName.Focus();
         }
 
         private async void btnUpdate_Click(object sender, EventArgs e)
@@ -192,6 +206,7 @@ namespace StoreProERP.Forms.Master
             ResetForm();
             SetButtonState(true);
             await GenerateCustomerCodeAsync();
+            txtCustomerName.Focus();
         }
 
         private async void btnDelete_Click(object sender, EventArgs e)
@@ -320,6 +335,63 @@ namespace StoreProERP.Forms.Master
                 return false;
             }
 
+            if (!IsValidEmail(txtEmail.Text.Trim()))
+            {
+                ShowError("Please enter a valid email address.");
+
+                txtEmail.Focus();
+
+                return false;
+            }
+
+            if (!IsValidMobile(txtMobileNo.Text.Trim()))
+            {
+                ShowError("Mobile number must contain exactly 10 digits.");
+
+                txtMobileNo.Focus();
+
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtAlternateMobile.Text))
+            {
+                if (!IsValidMobile(txtAlternateMobile.Text.Trim()))
+                {
+                    ShowError("Alternate mobile number is invalid.");
+
+                    txtAlternateMobile.Focus();
+
+                    return false;
+                }
+            }
+
+            if (!IsValidPostalCode(txtPostalCode.Text))
+            {
+                ShowError("Postal Code should contain only numbers.");
+
+                txtPostalCode.Focus();
+
+                return false;
+            }
+
+            if (!IsValidGSTIN(txtGSTIN.Text.Trim()))
+            {
+                ShowError("GSTIN must contain exactly 15 characters.");
+
+                txtGSTIN.Focus();
+
+                return false;
+            }
+
+            if (txtCustomerName.Text.Trim().Length < 3)
+            {
+                ShowError("Customer name must contain at least 3 characters.");
+
+                txtCustomerName.Focus();
+
+                return false;
+            }
+
             return true;
         }
 
@@ -411,26 +483,18 @@ namespace StoreProERP.Forms.Master
 
         private void btnBrowseImage_Click(object sender, EventArgs e)
         {
-            using OpenFileDialog dialog = new OpenFileDialog();
+            _selectedImageFile = ImageHelper.BrowseImage();
 
-            dialog.Filter =
-                "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
-
-            dialog.Title = "Select Customer Image";
-
-            if (dialog.ShowDialog() != DialogResult.OK)
-                return;
-
-            _selectedImageFile = dialog.FileName;
-
-            LoadImage(dialog.FileName);
+            ImageHelper.LoadImage(
+                picCustomer,
+                _selectedImageFile);
         }
 
         private void btnRemoveImage_Click(object sender, EventArgs e)
         {
-            picCustomer.Image = null;
-
             _selectedImageFile = null;
+
+            ImageHelper.ClearImage(picCustomer);
         }
 
         private void LoadImage(string imageFile)
@@ -450,13 +514,146 @@ namespace StoreProERP.Forms.Master
 
         private string? SaveCustomerImage()
         {
-            if (string.IsNullOrWhiteSpace(_selectedImageFile))
-                return null;
-
             return ImageStorageHelper.SaveImage(
                 _selectedImageFile,
                 "CustomerImages",
                 txtCustomerCode.Text.Trim());
+        }
+
+        private void btnHeaderClose_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            ApplySearch();
+        }
+
+        private void ApplySearch()
+        {
+            string search = txtSearch.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                _customerBindingSource.DataSource = _customers;
+
+                UpdateRecordCount();
+
+                return;
+            }
+
+            search = search.ToLower();
+
+            var filtered = _customers.Where(c =>
+
+                c.CustomerCode.Contains(search, StringComparison.OrdinalIgnoreCase)
+
+                || c.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase)
+
+                || (c.ContactPerson ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+
+                || c.MobileNo.Contains(search, StringComparison.OrdinalIgnoreCase)
+
+                || (c.City ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+
+                || (c.GSTIN ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+
+            ).ToList();
+
+            _customerBindingSource.DataSource = filtered;
+
+            UpdateRecordCount();
+        }
+
+        private void txtSearch_Enter(object sender, EventArgs e)
+        {
+            txtSearch.SelectAll();
+        }
+
+        private void txtSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                txtSearch.Clear();
+
+                e.SuppressKeyPress = true;
+            }
+        }
+
+        private bool IsValidEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return true;    // Optional field
+
+            try
+            {
+                var address = new MailAddress(email);
+
+                return address.Address == email;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private bool IsValidMobile(string mobile)
+        {
+            if (mobile.Length != 10)
+                return false;
+
+            return mobile.All(char.IsDigit);
+        }
+
+        private bool IsValidPostalCode(string pin)
+        {
+            if (string.IsNullOrWhiteSpace(pin))
+                return true;
+
+            return pin.All(char.IsDigit);
+        }
+        private bool IsValidGSTIN(string gst)
+        {
+            if (string.IsNullOrWhiteSpace(gst))
+                return true;
+
+            return gst.Length == 15;
+        }
+
+        protected override bool ProcessCmdKey( ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Control | Keys.N:
+
+                    btnNew.PerformClick();
+
+                    return true;
+
+                case Keys.Control | Keys.S:
+
+                    if (btnSave.Enabled)
+                        btnSave.PerformClick();
+                    else
+                        btnUpdate.PerformClick();
+
+                    return true;
+
+                case Keys.F5:
+
+                    btnRefresh.PerformClick();
+
+                    return true;
+
+                case Keys.Escape:
+
+                    btnClose.PerformClick();
+
+                    return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }

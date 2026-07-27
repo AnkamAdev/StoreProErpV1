@@ -58,5 +58,41 @@ public static class ImageStorageHelper
             relativePath);
     }
 
+    public static string? SaveImage(
+    string? sourceFile,
+    string folderName,
+    string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(sourceFile))
+            return null;
 
+        if (!File.Exists(sourceFile))
+            return null;
+
+        string folder =
+            Path.Combine(Application.StartupPath, folderName);
+
+        Directory.CreateDirectory(folder);
+
+        string extension =
+            Path.GetExtension(sourceFile);
+
+        string destination =
+            Path.Combine(folder, fileName + extension);
+
+        File.Copy(sourceFile, destination, true);
+
+        return destination;
+    }
+
+    public static void DeleteImage(string? imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath))
+            return;
+
+        if (File.Exists(imagePath))
+        {
+            File.Delete(imagePath);
+        }
+    }
 }

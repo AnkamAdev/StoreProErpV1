@@ -11,4 +11,5 @@ public static class ValidationHelper
     {
         return !string.IsNullOrWhiteSpace(value);
     }
+
 }

@@ -140,6 +140,7 @@
             btnHeaderClose.TabIndex = 1;
             btnHeaderClose.Text = "X";
             btnHeaderClose.UseVisualStyleBackColor = true;
+            btnHeaderClose.Click += btnHeaderClose_Click;
             // 
             // pnlMainContainer
             // 
@@ -155,7 +156,7 @@
             pnlMainContainer.Margin = new Padding(4, 5, 4, 5);
             pnlMainContainer.Name = "pnlMainContainer";
             pnlMainContainer.Padding = new Padding(21, 25, 21, 25);
-            pnlMainContainer.Size = new Size(1120, 1210);
+            pnlMainContainer.Size = new Size(1120, 1056);
             pnlMainContainer.TabIndex = 101;
             // 
             // grpCustomerInfo
@@ -182,7 +183,7 @@
             grpCustomerInfo.Margin = new Padding(4, 5, 4, 5);
             grpCustomerInfo.Name = "grpCustomerInfo";
             grpCustomerInfo.Padding = new Padding(4, 5, 4, 5);
-            grpCustomerInfo.Size = new Size(1057, 300);
+            grpCustomerInfo.Size = new Size(1057, 265);
             grpCustomerInfo.TabIndex = 0;
             grpCustomerInfo.TabStop = false;
             grpCustomerInfo.Text = "Customer Information";
@@ -376,11 +377,11 @@
             grpAddress.Controls.Add(lblPostalCode);
             grpAddress.Controls.Add(txtPostalCode);
             grpAddress.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpAddress.Location = new Point(21, 333);
+            grpAddress.Location = new Point(21, 292);
             grpAddress.Margin = new Padding(4, 5, 4, 5);
             grpAddress.Name = "grpAddress";
             grpAddress.Padding = new Padding(4, 5, 4, 5);
-            grpAddress.Size = new Size(1057, 217);
+            grpAddress.Size = new Size(1057, 193);
             grpAddress.TabIndex = 1;
             grpAddress.TabStop = false;
             grpAddress.Text = "Address Information";
@@ -493,11 +494,11 @@
             grpFinancial.Controls.Add(nudOpeningBalance);
             grpFinancial.Controls.Add(chkIsActive);
             grpFinancial.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpFinancial.Location = new Point(21, 567);
+            grpFinancial.Location = new Point(21, 495);
             grpFinancial.Margin = new Padding(4, 5, 4, 5);
             grpFinancial.Name = "grpFinancial";
             grpFinancial.Padding = new Padding(4, 5, 4, 5);
-            grpFinancial.Size = new Size(1057, 150);
+            grpFinancial.Size = new Size(1057, 107);
             grpFinancial.TabIndex = 2;
             grpFinancial.TabStop = false;
             grpFinancial.Text = "Financial Information";
@@ -506,7 +507,7 @@
             // 
             lblCreditLimit.AutoSize = true;
             lblCreditLimit.Font = new Font("Segoe UI", 9F);
-            lblCreditLimit.Location = new Point(21, 50);
+            lblCreditLimit.Location = new Point(14, 31);
             lblCreditLimit.Margin = new Padding(4, 0, 4, 0);
             lblCreditLimit.Name = "lblCreditLimit";
             lblCreditLimit.Size = new Size(111, 25);
@@ -517,7 +518,7 @@
             // 
             nudCreditLimit.DecimalPlaces = 2;
             nudCreditLimit.Font = new Font("Segoe UI", 9F);
-            nudCreditLimit.Location = new Point(171, 45);
+            nudCreditLimit.Location = new Point(164, 26);
             nudCreditLimit.Margin = new Padding(4, 5, 4, 5);
             nudCreditLimit.Maximum = new decimal(new int[] { 100000000, 0, 0, 0 });
             nudCreditLimit.Name = "nudCreditLimit";
@@ -528,7 +529,7 @@
             // 
             lblOpeningBalance.AutoSize = true;
             lblOpeningBalance.Font = new Font("Segoe UI", 9F);
-            lblOpeningBalance.Location = new Point(407, 50);
+            lblOpeningBalance.Location = new Point(400, 31);
             lblOpeningBalance.Margin = new Padding(4, 0, 4, 0);
             lblOpeningBalance.Name = "lblOpeningBalance";
             lblOpeningBalance.Size = new Size(154, 25);
@@ -539,7 +540,7 @@
             // 
             nudOpeningBalance.DecimalPlaces = 2;
             nudOpeningBalance.Font = new Font("Segoe UI", 9F);
-            nudOpeningBalance.Location = new Point(571, 45);
+            nudOpeningBalance.Location = new Point(564, 26);
             nudOpeningBalance.Margin = new Padding(4, 5, 4, 5);
             nudOpeningBalance.Maximum = new decimal(new int[] { 100000000, 0, 0, 0 });
             nudOpeningBalance.Name = "nudOpeningBalance";
@@ -552,7 +553,7 @@
             chkIsActive.Checked = true;
             chkIsActive.CheckState = CheckState.Checked;
             chkIsActive.Font = new Font("Segoe UI", 9F);
-            chkIsActive.Location = new Point(21, 97);
+            chkIsActive.Location = new Point(21, 70);
             chkIsActive.Margin = new Padding(4, 5, 4, 5);
             chkIsActive.Name = "chkIsActive";
             chkIsActive.Size = new Size(86, 29);
@@ -565,10 +566,10 @@
             pnlSearch.Controls.Add(lblSearch);
             pnlSearch.Controls.Add(txtSearch);
             pnlSearch.Controls.Add(lblRecordCount);
-            pnlSearch.Location = new Point(21, 733);
+            pnlSearch.Location = new Point(17, 612);
             pnlSearch.Margin = new Padding(4, 5, 4, 5);
             pnlSearch.Name = "pnlSearch";
-            pnlSearch.Size = new Size(1057, 58);
+            pnlSearch.Size = new Size(1057, 46);
             pnlSearch.TabIndex = 3;
             // 
             // lblSearch
@@ -590,6 +591,9 @@
             txtSearch.Name = "txtSearch";
             txtSearch.Size = new Size(570, 31);
             txtSearch.TabIndex = 21;
+            txtSearch.TextChanged += txtSearch_TextChanged;
+            txtSearch.Enter += txtSearch_Enter;
+            txtSearch.KeyDown += txtSearch_KeyDown;
             // 
             // lblRecordCount
             // 
@@ -606,7 +610,7 @@
             // 
             grpCustomerList.Controls.Add(dgvCustomers);
             grpCustomerList.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpCustomerList.Location = new Point(21, 808);
+            grpCustomerList.Location = new Point(17, 668);
             grpCustomerList.Margin = new Padding(4, 5, 4, 5);
             grpCustomerList.Name = "grpCustomerList";
             grpCustomerList.Padding = new Padding(4, 5, 4, 5);
@@ -743,10 +747,10 @@
             pnlActionButtons.Controls.Add(btnDelete);
             pnlActionButtons.Controls.Add(btnRefresh);
             pnlActionButtons.Controls.Add(btnClose);
-            pnlActionButtons.Location = new Point(21, 1125);
+            pnlActionButtons.Location = new Point(17, 973);
             pnlActionButtons.Margin = new Padding(4, 5, 4, 5);
             pnlActionButtons.Name = "pnlActionButtons";
-            pnlActionButtons.Size = new Size(1057, 75);
+            pnlActionButtons.Size = new Size(1057, 70);
             pnlActionButtons.TabIndex = 5;
             // 
             // btnNew
@@ -819,7 +823,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;
-            ClientSize = new Size(1120, 1268);
+            ClientSize = new Size(1120, 1114);
             Controls.Add(pnlMainContainer);
             Controls.Add(pnlTopHeader);
             Font = new Font("Segoe UI", 9F);

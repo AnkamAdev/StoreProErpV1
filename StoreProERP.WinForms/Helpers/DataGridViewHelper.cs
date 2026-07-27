@@ -107,4 +107,20 @@ public static class DataGridViewHelper
             }
         }
     }
+
+    public static void FormatBooleanColumn(
+    DataGridView grid,
+    string columnName)
+    {
+        if (!grid.Columns.Contains(columnName))
+            return;
+
+        grid.Columns[columnName].DefaultCellStyle.Alignment =
+            DataGridViewContentAlignment.MiddleCenter;
+
+        if (grid.Columns[columnName] is DataGridViewCheckBoxColumn checkBoxColumn)
+        {
+            checkBoxColumn.ThreeState = false;
+        }
+    }
 }
