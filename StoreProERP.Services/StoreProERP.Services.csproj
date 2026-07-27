@@ -19,7 +19,6 @@
     <Folder Include="Inventory\" />
     <Folder Include="Purchases\" />
     <Folder Include="Sales\" />
-    <Folder Include="Suppliers\" />
   </ItemGroup>
 
 </Project>

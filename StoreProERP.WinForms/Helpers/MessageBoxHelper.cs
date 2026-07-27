@@ -1,23 +1,32 @@
-﻿namespace StoreProERP.Helpers;
+﻿namespace StoreProERP.Helpers; 
 
-public static class MessageHelper
+public static class MessageBoxHelper
 {
-    public static void Information(string message)
-    {
-        MessageBox.Show(
-            message,
-            "Information",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information);
-    }
-
-    public static void Error(string message)
+    public static void ShowError(string message)
     {
         MessageBox.Show(
             message,
             "Error",
             MessageBoxButtons.OK,
             MessageBoxIcon.Error);
+    }
+
+    public static void ShowSuccess(string message)
+    {
+        MessageBox.Show(
+            message,
+            "Success",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+    }
+
+    public static void ShowWarning(string message)
+    {
+        MessageBox.Show(
+            message,
+            "Warning",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Warning);
     }
 
     public static bool Confirm(string message)

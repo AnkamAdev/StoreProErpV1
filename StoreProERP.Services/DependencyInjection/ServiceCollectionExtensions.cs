@@ -2,6 +2,7 @@
 using StoreProERP.Services.Authentication;
 using StoreProERP.Services.Categories;
 using StoreProERP.Services.Customers;
+using StoreProERP.Services.Implementations;
 using StoreProERP.Services.Initialization;
 using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
@@ -18,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<ISupplierService, SupplierService>();
 
         return services;
     }

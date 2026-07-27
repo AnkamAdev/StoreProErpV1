@@ -63,28 +63,28 @@ namespace StoreProERP.Forms
 
                 if (txtUserName.Text.Length == 0)
                 {
-                    MessageHelper.Information("Please enter your user name.");
+                    MessageBoxHelper.ShowWarning("Please enter your user name.");
                     txtUserName.Focus();
                     return;
                 }
 
                 if (txtPassword.Text.Length == 0)
                 {
-                    MessageHelper.Information("Please enter your password.");
+                    MessageBoxHelper.ShowWarning("Please enter your password.");
                     txtPassword.Focus();
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(txtUserName.Text))
                 {
-                    MessageHelper.Information("Enter User Name.");
+                    MessageBoxHelper.ShowWarning("Enter User Name.");
                     txtUserName.Focus();
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(txtPassword.Text))
                 {
-                    MessageHelper.Information("Enter Password.");
+                    MessageBoxHelper.ShowWarning("Enter Password.");
                     txtPassword.Focus();
                     return;
                 }
@@ -95,7 +95,7 @@ namespace StoreProERP.Forms
 
                 if (!result.Success)
                 {
-                    MessageHelper.Error(result.Message);
+                    MessageBoxHelper.ShowError(result.Message);
 
                     txtPassword.Clear();
 
