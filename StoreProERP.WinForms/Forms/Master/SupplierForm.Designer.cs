@@ -71,7 +71,7 @@
             lblAccountNumber = new Label();
             txtAccountNumber = new TextBox();
             lblIFSC = new Label();
-            txtIFSC = new TextBox();
+            txtIFSCCode = new TextBox();
             grpPhoto = new GroupBox();
             picSupplier = new PictureBox();
             btnBrowseImage = new Button();
@@ -115,14 +115,14 @@
             pnlTopHeader.Location = new Point(0, 0);
             pnlTopHeader.Margin = new Padding(4, 5, 4, 5);
             pnlTopHeader.Name = "pnlTopHeader";
-            pnlTopHeader.Size = new Size(1120, 58);
+            pnlTopHeader.Size = new Size(1120, 38);
             pnlTopHeader.TabIndex = 100;
             // 
             // lblHeaderTitle
             // 
             lblHeaderTitle.AutoSize = true;
             lblHeaderTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblHeaderTitle.Location = new Point(14, 13);
+            lblHeaderTitle.Location = new Point(14, 5);
             lblHeaderTitle.Margin = new Padding(4, 0, 4, 0);
             lblHeaderTitle.Name = "lblHeaderTitle";
             lblHeaderTitle.Size = new Size(162, 28);
@@ -133,10 +133,10 @@
             // 
             btnHeaderClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnHeaderClose.FlatStyle = FlatStyle.Flat;
-            btnHeaderClose.Location = new Point(1070, 8);
+            btnHeaderClose.Location = new Point(1071, 3);
             btnHeaderClose.Margin = new Padding(4, 5, 4, 5);
             btnHeaderClose.Name = "btnHeaderClose";
-            btnHeaderClose.Size = new Size(36, 42);
+            btnHeaderClose.Size = new Size(36, 33);
             btnHeaderClose.TabIndex = 1;
             btnHeaderClose.Text = "X";
             btnHeaderClose.UseVisualStyleBackColor = true;
@@ -155,11 +155,11 @@
             pnlMainContainer.Controls.Add(grpSupplierList);
             pnlMainContainer.Controls.Add(lblRecordCount);
             pnlMainContainer.Dock = DockStyle.Fill;
-            pnlMainContainer.Location = new Point(0, 58);
+            pnlMainContainer.Location = new Point(0, 38);
             pnlMainContainer.Margin = new Padding(4, 5, 4, 5);
             pnlMainContainer.Name = "pnlMainContainer";
             pnlMainContainer.Padding = new Padding(21, 25, 21, 25);
-            pnlMainContainer.Size = new Size(1120, 1109);
+            pnlMainContainer.Size = new Size(1120, 1129);
             pnlMainContainer.TabIndex = 101;
             // 
             // grpSupplierInfo
@@ -185,7 +185,7 @@
             grpSupplierInfo.Margin = new Padding(4, 5, 4, 5);
             grpSupplierInfo.Name = "grpSupplierInfo";
             grpSupplierInfo.Padding = new Padding(4, 5, 4, 5);
-            grpSupplierInfo.Size = new Size(1057, 183);
+            grpSupplierInfo.Size = new Size(1057, 187);
             grpSupplierInfo.TabIndex = 0;
             grpSupplierInfo.TabStop = false;
             grpSupplierInfo.Text = "Supplier Information";
@@ -194,7 +194,7 @@
             // 
             lblSupplierCode.AutoSize = true;
             lblSupplierCode.Font = new Font("Segoe UI", 9F);
-            lblSupplierCode.Location = new Point(21, 31);
+            lblSupplierCode.Location = new Point(21, 36);
             lblSupplierCode.Margin = new Padding(4, 0, 4, 0);
             lblSupplierCode.Name = "lblSupplierCode";
             lblSupplierCode.Size = new Size(133, 25);
@@ -204,7 +204,7 @@
             // txtSupplierCode
             // 
             txtSupplierCode.Font = new Font("Segoe UI", 9F);
-            txtSupplierCode.Location = new Point(171, 26);
+            txtSupplierCode.Location = new Point(171, 31);
             txtSupplierCode.Margin = new Padding(4, 5, 4, 5);
             txtSupplierCode.Name = "txtSupplierCode";
             txtSupplierCode.Size = new Size(227, 31);
@@ -215,7 +215,7 @@
             // 
             lblContactPerson.AutoSize = true;
             lblContactPerson.Font = new Font("Segoe UI", 9F);
-            lblContactPerson.Location = new Point(443, 31);
+            lblContactPerson.Location = new Point(443, 36);
             lblContactPerson.Margin = new Padding(4, 0, 4, 0);
             lblContactPerson.Name = "lblContactPerson";
             lblContactPerson.Size = new Size(140, 25);
@@ -225,7 +225,7 @@
             // txtContactPerson
             // 
             txtContactPerson.Font = new Font("Segoe UI", 9F);
-            txtContactPerson.Location = new Point(593, 26);
+            txtContactPerson.Location = new Point(593, 31);
             txtContactPerson.Margin = new Padding(4, 5, 4, 5);
             txtContactPerson.Name = "txtContactPerson";
             txtContactPerson.Size = new Size(255, 31);
@@ -235,7 +235,7 @@
             // 
             lblSupplierName.AutoSize = true;
             lblSupplierName.Font = new Font("Segoe UI", 9F);
-            lblSupplierName.Location = new Point(21, 69);
+            lblSupplierName.Location = new Point(21, 74);
             lblSupplierName.Margin = new Padding(4, 0, 4, 0);
             lblSupplierName.Name = "lblSupplierName";
             lblSupplierName.Size = new Size(138, 25);
@@ -245,7 +245,7 @@
             // txtSupplierName
             // 
             txtSupplierName.Font = new Font("Segoe UI", 9F);
-            txtSupplierName.Location = new Point(171, 64);
+            txtSupplierName.Location = new Point(171, 69);
             txtSupplierName.Margin = new Padding(4, 5, 4, 5);
             txtSupplierName.Name = "txtSupplierName";
             txtSupplierName.Size = new Size(677, 31);
@@ -255,7 +255,7 @@
             // 
             lblMobileNo.AutoSize = true;
             lblMobileNo.Font = new Font("Segoe UI", 9F);
-            lblMobileNo.Location = new Point(21, 106);
+            lblMobileNo.Location = new Point(21, 111);
             lblMobileNo.Margin = new Padding(4, 0, 4, 0);
             lblMobileNo.Name = "lblMobileNo";
             lblMobileNo.Size = new Size(105, 25);
@@ -265,7 +265,7 @@
             // txtMobileNo
             // 
             txtMobileNo.Font = new Font("Segoe UI", 9F);
-            txtMobileNo.Location = new Point(171, 101);
+            txtMobileNo.Location = new Point(171, 106);
             txtMobileNo.Margin = new Padding(4, 5, 4, 5);
             txtMobileNo.Name = "txtMobileNo";
             txtMobileNo.Size = new Size(227, 31);
@@ -275,7 +275,7 @@
             // 
             lblAlternateMobile.AutoSize = true;
             lblAlternateMobile.Font = new Font("Segoe UI", 9F);
-            lblAlternateMobile.Location = new Point(443, 106);
+            lblAlternateMobile.Location = new Point(443, 111);
             lblAlternateMobile.Margin = new Padding(4, 0, 4, 0);
             lblAlternateMobile.Name = "lblAlternateMobile";
             lblAlternateMobile.Size = new Size(92, 25);
@@ -285,7 +285,7 @@
             // txtAlternateMobile
             // 
             txtAlternateMobile.Font = new Font("Segoe UI", 9F);
-            txtAlternateMobile.Location = new Point(593, 101);
+            txtAlternateMobile.Location = new Point(593, 106);
             txtAlternateMobile.Margin = new Padding(4, 5, 4, 5);
             txtAlternateMobile.Name = "txtAlternateMobile";
             txtAlternateMobile.Size = new Size(255, 31);
@@ -295,7 +295,7 @@
             // 
             lblEmail.AutoSize = true;
             lblEmail.Font = new Font("Segoe UI", 9F);
-            lblEmail.Location = new Point(20, 143);
+            lblEmail.Location = new Point(20, 148);
             lblEmail.Margin = new Padding(4, 0, 4, 0);
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(63, 25);
@@ -305,7 +305,7 @@
             // txtEmail
             // 
             txtEmail.Font = new Font("Segoe UI", 9F);
-            txtEmail.Location = new Point(170, 138);
+            txtEmail.Location = new Point(170, 143);
             txtEmail.Margin = new Padding(4, 5, 4, 5);
             txtEmail.Name = "txtEmail";
             txtEmail.Size = new Size(227, 31);
@@ -315,7 +315,7 @@
             // 
             lblGSTIN.AutoSize = true;
             lblGSTIN.Font = new Font("Segoe UI", 9F);
-            lblGSTIN.Location = new Point(442, 143);
+            lblGSTIN.Location = new Point(442, 148);
             lblGSTIN.Margin = new Padding(4, 0, 4, 0);
             lblGSTIN.Name = "lblGSTIN";
             lblGSTIN.Size = new Size(70, 25);
@@ -325,7 +325,7 @@
             // txtGSTIN
             // 
             txtGSTIN.Font = new Font("Segoe UI", 9F);
-            txtGSTIN.Location = new Point(513, 138);
+            txtGSTIN.Location = new Point(513, 143);
             txtGSTIN.Margin = new Padding(4, 5, 4, 5);
             txtGSTIN.Name = "txtGSTIN";
             txtGSTIN.Size = new Size(170, 31);
@@ -335,7 +335,7 @@
             // 
             lblPAN.AutoSize = true;
             lblPAN.Font = new Font("Segoe UI", 9F);
-            lblPAN.Location = new Point(706, 143);
+            lblPAN.Location = new Point(706, 148);
             lblPAN.Margin = new Padding(4, 0, 4, 0);
             lblPAN.Name = "lblPAN";
             lblPAN.Size = new Size(55, 25);
@@ -345,7 +345,7 @@
             // txtPAN
             // 
             txtPAN.Font = new Font("Segoe UI", 9F);
-            txtPAN.Location = new Point(770, 138);
+            txtPAN.Location = new Point(770, 143);
             txtPAN.Margin = new Padding(4, 5, 4, 5);
             txtPAN.Name = "txtPAN";
             txtPAN.Size = new Size(170, 31);
@@ -364,11 +364,11 @@
             grpAddress.Controls.Add(lblPostalCode);
             grpAddress.Controls.Add(txtPostalCode);
             grpAddress.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpAddress.Location = new Point(21, 225);
+            grpAddress.Location = new Point(21, 215);
             grpAddress.Margin = new Padding(4, 5, 4, 5);
             grpAddress.Name = "grpAddress";
             grpAddress.Padding = new Padding(4, 5, 4, 5);
-            grpAddress.Size = new Size(1057, 133);
+            grpAddress.Size = new Size(1057, 141);
             grpAddress.TabIndex = 1;
             grpAddress.TabStop = false;
             grpAddress.Text = "Address";
@@ -540,7 +540,7 @@
             grpBankDetails.Controls.Add(lblAccountNumber);
             grpBankDetails.Controls.Add(txtAccountNumber);
             grpBankDetails.Controls.Add(lblIFSC);
-            grpBankDetails.Controls.Add(txtIFSC);
+            grpBankDetails.Controls.Add(txtIFSCCode);
             grpBankDetails.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             grpBankDetails.Location = new Point(14, 481);
             grpBankDetails.Margin = new Padding(4, 5, 4, 5);
@@ -602,14 +602,14 @@
             lblIFSC.TabIndex = 12;
             lblIFSC.Text = "IFSC :";
             // 
-            // txtIFSC
+            // txtIFSCCode
             // 
-            txtIFSC.Font = new Font("Segoe UI", 9F);
-            txtIFSC.Location = new Point(178, 107);
-            txtIFSC.Margin = new Padding(4, 5, 4, 5);
-            txtIFSC.Name = "txtIFSC";
-            txtIFSC.Size = new Size(213, 31);
-            txtIFSC.TabIndex = 17;
+            txtIFSCCode.Font = new Font("Segoe UI", 9F);
+            txtIFSCCode.Location = new Point(178, 107);
+            txtIFSCCode.Margin = new Padding(4, 5, 4, 5);
+            txtIFSCCode.Name = "txtIFSCCode";
+            txtIFSCCode.Size = new Size(213, 31);
+            txtIFSCCode.TabIndex = 17;
             // 
             // grpPhoto
             // 
@@ -621,7 +621,7 @@
             grpPhoto.Margin = new Padding(4, 5, 4, 5);
             grpPhoto.Name = "grpPhoto";
             grpPhoto.Padding = new Padding(4, 5, 4, 5);
-            grpPhoto.Size = new Size(377, 270);
+            grpPhoto.Size = new Size(384, 259);
             grpPhoto.TabIndex = 4;
             grpPhoto.TabStop = false;
             grpPhoto.Text = "Photo";
@@ -632,7 +632,7 @@
             picSupplier.Location = new Point(16, 36);
             picSupplier.Margin = new Padding(4, 5, 4, 5);
             picSupplier.Name = "picSupplier";
-            picSupplier.Size = new Size(156, 149);
+            picSupplier.Size = new Size(187, 174);
             picSupplier.SizeMode = PictureBoxSizeMode.Zoom;
             picSupplier.TabIndex = 0;
             picSupplier.TabStop = false;
@@ -647,6 +647,7 @@
             btnBrowseImage.TabIndex = 18;
             btnBrowseImage.Text = "Browse";
             btnBrowseImage.UseVisualStyleBackColor = true;
+            btnBrowseImage.Click += btnBrowseImage_Click;
             // 
             // btnRemoveImage
             // 
@@ -658,6 +659,7 @@
             btnRemoveImage.TabIndex = 19;
             btnRemoveImage.Text = "Remove";
             btnRemoveImage.UseVisualStyleBackColor = true;
+            btnRemoveImage.Click += btnRemoveImage_Click;
             // 
             // chkIsActive
             // 
@@ -696,6 +698,7 @@
             btnSave.TabIndex = 21;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = true;
+            btnSave.Click += btnSave_Click;
             // 
             // btnUpdate
             // 
@@ -706,6 +709,7 @@
             btnUpdate.TabIndex = 22;
             btnUpdate.Text = "Update";
             btnUpdate.UseVisualStyleBackColor = true;
+            btnUpdate.Click += btnUpdate_Click;
             // 
             // btnDelete
             // 
@@ -716,6 +720,7 @@
             btnDelete.TabIndex = 23;
             btnDelete.Text = "Delete";
             btnDelete.UseVisualStyleBackColor = true;
+            btnDelete.Click += btnDelete_Click;
             // 
             // btnNew
             // 
@@ -726,6 +731,7 @@
             btnNew.TabIndex = 24;
             btnNew.Text = "New";
             btnNew.UseVisualStyleBackColor = true;
+            btnNew.Click += btnNew_Click;
             // 
             // btnRefresh
             // 
@@ -736,6 +742,7 @@
             btnRefresh.TabIndex = 25;
             btnRefresh.Text = "Refresh";
             btnRefresh.UseVisualStyleBackColor = true;
+            btnRefresh.Click += btnRefresh_Click;
             // 
             // btnClose
             // 
@@ -746,6 +753,7 @@
             btnClose.TabIndex = 26;
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
+            btnClose.Click += btnClose_Click;
             // 
             // pnlSearch
             // 
@@ -776,6 +784,9 @@
             txtSearch.Name = "txtSearch";
             txtSearch.Size = new Size(570, 31);
             txtSearch.TabIndex = 27;
+            txtSearch.TextChanged += txtSearch_TextChanged;
+            txtSearch.Enter += txtSearch_Enter;
+            txtSearch.KeyDown += txtSearch_KeyDown;
             // 
             // grpSupplierList
             // 
@@ -805,6 +816,8 @@
             dgvSuppliers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvSuppliers.Size = new Size(1049, 231);
             dgvSuppliers.TabIndex = 28;
+            dgvSuppliers.CellClick += dgvSuppliers_CellClick;
+            dgvSuppliers.CellDoubleClick += dgvSuppliers_CellDoubleClick;
             // 
             // lblRecordCount
             // 
@@ -831,6 +844,7 @@
             StartPosition = FormStartPosition.CenterParent;
             Text = "Supplier Master";
             WindowState = FormWindowState.Maximized;
+            Load += SupplierForm_Load;
             pnlTopHeader.ResumeLayout(false);
             pnlTopHeader.PerformLayout();
             pnlMainContainer.ResumeLayout(false);
@@ -901,7 +915,7 @@
         private System.Windows.Forms.Label lblAccountNumber;
         private System.Windows.Forms.TextBox txtAccountNumber;
         private System.Windows.Forms.Label lblIFSC;
-        private System.Windows.Forms.TextBox txtIFSC;
+        private System.Windows.Forms.TextBox txtIFSCCode;
         private System.Windows.Forms.GroupBox grpPhoto;
         private System.Windows.Forms.PictureBox picSupplier;
         private System.Windows.Forms.Button btnBrowseImage;

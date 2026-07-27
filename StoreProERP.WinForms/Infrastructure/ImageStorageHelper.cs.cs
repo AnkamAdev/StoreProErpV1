@@ -80,6 +80,15 @@ public static class ImageStorageHelper
         string destination =
             Path.Combine(folder, fileName + extension);
 
+        if (File.Exists(destination))
+        {
+            var sourceInfo = new FileInfo(sourceFile);
+            var destinationInfo = new FileInfo(destination);
+
+            if (sourceInfo.Length == destinationInfo.Length)
+                return destination;
+        }
+
         File.Copy(sourceFile, destination, true);
 
         return destination;
