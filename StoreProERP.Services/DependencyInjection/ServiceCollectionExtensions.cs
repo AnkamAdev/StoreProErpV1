@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StoreProERP.Services.Authentication;
+using StoreProERP.Services.Brands;
 using StoreProERP.Services.Categories;
 using StoreProERP.Services.Customers;
 using StoreProERP.Services.Implementations;
@@ -20,6 +21,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ISupplierService, SupplierService>();
+        services.AddScoped<IUnitService, UnitService>();
+        services.AddScoped<IBrandService, BrandService>();
 
         return services;
     }

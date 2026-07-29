@@ -150,5 +150,47 @@ namespace StoreProERP.Forms
 
             form.Show();
         }
+
+        private void unitsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+                  .OfType<UnitForm>()
+                  .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                              .Services
+                              .GetRequiredService<UnitForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
+
+        private void brandsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+                  .OfType<BrandForm>()
+                  .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                              .Services
+                              .GetRequiredService<BrandForm>();
+
+            form.MdiParent = this;
+
+            form.Show(); ;
+        }
     }
 }

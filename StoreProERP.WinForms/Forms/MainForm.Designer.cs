@@ -41,6 +41,7 @@
             customersToolStripMenuItem = new ToolStripMenuItem();
             suppliersToolStripMenuItem = new ToolStripMenuItem();
             usersToolStripMenuItem = new ToolStripMenuItem();
+            unitsToolStripMenuItem = new ToolStripMenuItem();
             inventoryToolStripMenuItem = new ToolStripMenuItem();
             stockEntryToolStripMenuItem = new ToolStripMenuItem();
             stockAdjustmentToolStripMenuItem = new ToolStripMenuItem();
@@ -80,6 +81,7 @@
             lblDatabase = new ToolStripStatusLabel();
             lblStatus = new ToolStripStatusLabel();
             tmrClock = new System.Windows.Forms.Timer(components);
+            brandsToolStripMenuItem = new ToolStripMenuItem();
             menuMain.SuspendLayout();
             toolMain.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -124,7 +126,7 @@
             // 
             // masterToolStripMenuItem
             // 
-            masterToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { categoriesToolStripMenuItem, productsToolStripMenuItem, customersToolStripMenuItem, suppliersToolStripMenuItem, usersToolStripMenuItem });
+            masterToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { categoriesToolStripMenuItem, productsToolStripMenuItem, customersToolStripMenuItem, suppliersToolStripMenuItem, usersToolStripMenuItem, unitsToolStripMenuItem, brandsToolStripMenuItem });
             masterToolStripMenuItem.Name = "masterToolStripMenuItem";
             masterToolStripMenuItem.Size = new Size(82, 29);
             masterToolStripMenuItem.Text = "Master";
@@ -162,6 +164,13 @@
             usersToolStripMenuItem.Name = "usersToolStripMenuItem";
             usersToolStripMenuItem.Size = new Size(270, 34);
             usersToolStripMenuItem.Text = "Users";
+            // 
+            // unitsToolStripMenuItem
+            // 
+            unitsToolStripMenuItem.Name = "unitsToolStripMenuItem";
+            unitsToolStripMenuItem.Size = new Size(270, 34);
+            unitsToolStripMenuItem.Text = "Units";
+            unitsToolStripMenuItem.Click += unitsToolStripMenuItem_Click;
             // 
             // inventoryToolStripMenuItem
             // 
@@ -430,6 +439,13 @@
             tmrClock.Interval = 1000;
             tmrClock.Tick += tmrClock_Tick;
             // 
+            // brandsToolStripMenuItem
+            // 
+            brandsToolStripMenuItem.Name = "brandsToolStripMenuItem";
+            brandsToolStripMenuItem.Size = new Size(270, 34);
+            brandsToolStripMenuItem.Text = "Brands";
+            brandsToolStripMenuItem.Click += brandsToolStripMenuItem_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
@@ -505,5 +521,7 @@
         private ToolStripStatusLabel lblDatabase;
         private ToolStripStatusLabel lblStatus;
         private System.Windows.Forms.Timer tmrClock;
+        private ToolStripMenuItem unitsToolStripMenuItem;
+        private ToolStripMenuItem brandsToolStripMenuItem;
     }
 }
