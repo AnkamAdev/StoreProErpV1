@@ -15,4 +15,5 @@ public interface IProductService
     Task<string> GetNextProductCodeAsync();
 
     Task<ServiceResult> DeactivateAsync(int productId);
+    Task<string> GenerateProductCodeAsync();
 }

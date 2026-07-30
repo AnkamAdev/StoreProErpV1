@@ -36,6 +36,8 @@ namespace StoreProERP.Forms.Master
 
         private readonly IUnitService _unitService;
 
+        private readonly BindingSource _bindingSource = new();
+
         public ProductForm(
                             IProductService productService,
                             ICategoryService categoryService,
@@ -142,29 +144,69 @@ namespace StoreProERP.Forms.Master
 
             _products = result.Data ?? new List<ProductDto>();
 
-            dgvProducts.DataSource = null;
-            dgvProducts.DataSource = _products;
+            _bindingSource.DataSource = _products;
 
-            dgvProducts.ClearSelection();
+            dgvProducts.DataSource = _bindingSource;
+
+            ConfigureGrid();
 
             UpdateRecordCount();
         }
+        private void ConfigureGrid()
+        {
+            DataGridViewHelper.ApplyStandardSettings(dgvProducts);
 
+            dgvProducts.Columns[nameof(ProductDto.ProductId)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.ImagePath)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.Description)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.CategoryId)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.BrandId)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.UnitId)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.OpeningStock)].Visible = false;
+
+            dgvProducts.Columns[nameof(ProductDto.Barcode)].Visible = false;
+            dgvProducts.Columns[nameof(ProductDto.ProductCode)].HeaderText = "Code";
+
+            dgvProducts.Columns[nameof(ProductDto.ProductName)].HeaderText = "Product";
+
+            dgvProducts.Columns[nameof(ProductDto.CategoryName)].HeaderText = "Category";
+
+            dgvProducts.Columns[nameof(ProductDto.BrandName)].HeaderText = "Brand";
+
+            dgvProducts.Columns[nameof(ProductDto.UnitName)].HeaderText = "Unit";
+
+            dgvProducts.Columns[nameof(ProductDto.PurchasePrice)].HeaderText = "Purchase";
+
+            dgvProducts.Columns[nameof(ProductDto.SellingPrice)].HeaderText = "Selling";
+
+            dgvProducts.Columns[nameof(ProductDto.CurrentStock)].HeaderText = "Stock";
+
+            dgvProducts.Columns[nameof(ProductDto.ReorderLevel)].HeaderText = "Reorder";
+
+            DataGridViewHelper.FormatBooleanColumn(
+                dgvProducts,
+                nameof(ProductDto.IsActive));
+        }
         private void UpdateRecordCount()
         {
-            lblRecordCount.Text =
-                $"Showing {dgvProducts.Rows.Count} of {_products.Count} products";
+            lblRecordCount.Text = $"Records : {_bindingSource.Count}";
         }
 
-        private void ResetForm()
+        private async Task ResetForm()
         {
             _selectedProductId = 0;
 
-            txtProductCode.Text = string.Empty;
+            _imagePath = null;
+
+            txtProductCode.Text =  await _productService.GenerateProductCodeAsync();
 
             txtProductName.Clear();
-
-            cmbCategory.SelectedIndex = -1;
 
             txtBarcode.Clear();
 
@@ -172,21 +214,28 @@ namespace StoreProERP.Forms.Master
 
             txtSellingPrice.Text = "0.00";
 
-            txtReorderLevel.Text = "0.00";
+            txtOpeningStock.Text = "0.000";
 
-            txtCurrentStock.Text = "0.00";
+            txtCurrentStock.Text = "0.000";
+
+            txtReorderLevel.Text = "0.000";
+
+            txtDescription.Clear();
 
             chkIsActive.Checked = true;
 
-            txtSearch.Clear();
+            ComboBoxHelper.SelectFirst(cmbCategory);
 
-            dgvProducts.ClearSelection();
+            ComboBoxHelper.SelectFirst(cmbBrand);
 
-            UpdateButtonStates();
-
-            _imagePath = null;
+            ComboBoxHelper.SelectFirst(cmbUnit);
 
             picProductImage.Image = null;
+
+            FormStateHelper.SetNewMode(
+                btnSave,
+                btnUpdate,
+                btnDelete);
 
             txtProductName.Focus();
         }
@@ -210,9 +259,7 @@ namespace StoreProERP.Forms.Master
 
             await LoadProductsAsync();
 
-            ResetForm();
-
-            await LoadNextProductCodeAsync();
+            await ResetForm();
         }
 
         private ProductDto BuildProductDto()
@@ -231,7 +278,9 @@ namespace StoreProERP.Forms.Master
 
                 UnitId = ComboBoxHelper.GetSelectedInt(cmbUnit),
 
-                Barcode = txtBarcode.Text.Trim(),
+                Barcode = string.IsNullOrWhiteSpace(txtBarcode.Text)
+                            ? null
+                            : txtBarcode.Text.Trim(),
 
                 PurchasePrice = InputValidationHelper.GetDecimalValue(txtPurchasePrice),
 
@@ -239,11 +288,13 @@ namespace StoreProERP.Forms.Master
 
                 OpeningStock = InputValidationHelper.GetDecimalValue(txtOpeningStock),
 
+                CurrentStock = InputValidationHelper.GetDecimalValue(txtCurrentStock),
+
                 ReorderLevel = InputValidationHelper.GetDecimalValue(txtReorderLevel),
 
                 Description = string.IsNullOrWhiteSpace(txtDescription.Text)
-                    ? null
-                    : txtDescription.Text.Trim(),
+                                ? null
+                                : txtDescription.Text.Trim(),
 
                 ImagePath = _imagePath,
 
@@ -272,7 +323,7 @@ namespace StoreProERP.Forms.Master
             txtCurrentStock.Text = dto.CurrentStock.ToString("0.00");
 
             chkIsActive.Checked = dto.IsActive;
-             
+
             _imagePath = dto.ImagePath;
 
             if (!string.IsNullOrWhiteSpace(dto.ImagePath))
@@ -298,14 +349,27 @@ namespace StoreProERP.Forms.Master
             UpdateButtonStates();
         }
 
-        private void dgvProducts_CellClick(object sender, DataGridViewCellEventArgs e)
+        //private void dgvProducts_CellClick(object sender, DataGridViewCellEventArgs e)
+        //{
+        //    if (e.RowIndex < 0)
+        //        return;
+
+        //    var dto = (ProductDto)dgvProducts.Rows[e.RowIndex].DataBoundItem;
+
+        //    PopulateForm(dto);
+        //}
+
+        private async void dgvProducts_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
 
-            var dto = (ProductDto)dgvProducts.Rows[e.RowIndex].DataBoundItem;
+            int productId = Convert.ToInt32(
+                dgvProducts.Rows[e.RowIndex]
+                           .Cells[nameof(ProductDto.ProductId)]
+                           .Value);
 
-            PopulateForm(dto);
+            await LoadProductForEdit(productId);
         }
 
         private bool ValidateInput()
@@ -353,45 +417,33 @@ namespace StoreProERP.Forms.Master
 
         private async void btnSave_Click(object sender, EventArgs e)
         {
-            if (!ValidateInput())
+            if (!ValidateForm())
                 return;
 
-            try
+            var dto = BuildProductDto();
+
+            var result = await _productService.AddAsync(dto);
+
+            if (!result.Success)
             {
-                var dto = BuildProductDto();
-                if (!string.IsNullOrWhiteSpace(_imagePath))
-                {
-                    dto.ImagePath =
-                        ImageStorageHelper.SaveProductImage(
-                            _imagePath,
-                            txtProductCode.Text);
-                }
-
-                var result = await _productService.AddAsync(dto);
-
-                if (!result.Success)
-                {
-                    ShowError(result.Message);
-                    return;
-                }
-
-                ShowSuccess(result.Message);
-
-                await RefreshFormAsync();
+                MessageBoxHelper.ShowError(result.Message);
+                return;
             }
-            catch (Exception ex)
-            {
-                ShowError(ex.Message);
-            }
+
+            MessageBoxHelper.ShowSuccess(result.Message);
+
+            await LoadProductsAsync();
+
+            await ResetForm();
         }
 
         private async Task RefreshFormAsync()
         {
             await LoadProductsAsync();
 
-            ResetForm();
+            await ResetForm();
 
-            await LoadNextProductCodeAsync();
+            //await LoadNextProductCodeAsync();
         }
 
         private void btnNew_Click(object sender, EventArgs e)
@@ -416,67 +468,56 @@ namespace StoreProERP.Forms.Master
 
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (!ValidateInput())
+            if (_selectedProductId == 0)
+            {
+                MessageBoxHelper.ShowWarning("Please select a product.");
+                return;
+            }
+
+            if (!ValidateForm())
                 return;
 
-            try
+            var dto = BuildProductDto();
+
+            var result = await _productService.UpdateAsync(dto);
+
+            if (!result.Success)
             {
-                var dto = BuildProductDto();
-
-                if (!string.IsNullOrWhiteSpace(_imagePath))
-                {
-                    dto.ImagePath =
-                        ImageStorageHelper.SaveProductImage(
-                            _imagePath,
-                            txtProductCode.Text);
-                }
-
-                var result = await _productService.UpdateAsync(dto);
-
-                if (!result.Success)
-                {
-                    ShowError(result.Message);
-                    return;
-                }
-
-                ShowSuccess(result.Message);
-
-                await RefreshFormAsync();
+                MessageBoxHelper.ShowError(result.Message);
+                return;
             }
-            catch (Exception ex)
-            {
-                ShowError(ex.Message);
-            }
+
+            MessageBoxHelper.ShowSuccess(result.Message);
+
+            await LoadProductsAsync();
+
+            await ResetForm();
         }
 
         private async void btnDelete_Click(object sender, EventArgs e)
         {
             if (_selectedProductId == 0)
+            {
+                MessageBoxHelper.ShowWarning("Please select a product.");
+                return;
+            }
+
+            if (!MessageBoxHelper.Confirm("Deactivate this product?"))
                 return;
 
-            if (!ShowConfirm(
-                "Do you want to deactivate this product?"))
+            var result = await _productService.DeactivateAsync(_selectedProductId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
                 return;
-
-            try
-            {
-                var result = await _productService
-                    .DeactivateAsync(_selectedProductId);
-
-                if (!result.Success)
-                {
-                    ShowError(result.Message);
-                    return;
-                }
-
-                ShowSuccess(result.Message);
-
-                await RefreshFormAsync();
             }
-            catch (Exception ex)
-            {
-                ShowError(ex.Message);
-            }
+
+            MessageBoxHelper.ShowSuccess(result.Message);
+
+            await LoadProductsAsync();
+
+            await ResetForm();
         }
 
         private void SearchProducts()
@@ -581,6 +622,127 @@ namespace StoreProERP.Forms.Master
                 dgvProducts,
                 "PurchasePrice",
                 "SellingPrice");
+        }
+
+        private bool ValidateForm()
+        {
+            if (string.IsNullOrWhiteSpace(txtProductName.Text))
+            {
+                MessageBoxHelper.ShowWarning("Product Name is required.");
+                txtProductName.Focus();
+                return false;
+            }
+
+            if (ComboBoxHelper.GetSelectedInt(cmbCategory) <= 0)
+            {
+                MessageBoxHelper.ShowWarning("Please select a Category.");
+                cmbCategory.Focus();
+                return false;
+            }
+
+            if (ComboBoxHelper.GetSelectedInt(cmbBrand) <= 0)
+            {
+                MessageBoxHelper.ShowWarning("Please select a Brand.");
+                cmbBrand.Focus();
+                return false;
+            }
+
+            if (ComboBoxHelper.GetSelectedInt(cmbUnit) <= 0)
+            {
+                MessageBoxHelper.ShowWarning("Please select a Unit.");
+                cmbUnit.Focus();
+                return false;
+            }
+
+            if (!InputValidationHelper.ValidateDecimal(txtPurchasePrice, "Purchase Price"))
+                return false;
+
+            if (!InputValidationHelper.ValidateDecimal(txtSellingPrice, "Selling Price"))
+                return false;
+
+            if (!InputValidationHelper.ValidateDecimal(txtOpeningStock, "Opening Stock"))
+                return false;
+
+            if (!InputValidationHelper.ValidateDecimal(txtReorderLevel, "Reorder Level"))
+                return false;
+
+            decimal purchasePrice = InputValidationHelper.GetDecimalValue(txtPurchasePrice);
+            decimal sellingPrice = InputValidationHelper.GetDecimalValue(txtSellingPrice);
+
+            if (sellingPrice < purchasePrice)
+            {
+                if (!MessageBoxHelper.Confirm(
+                    "Selling Price is less than Purchase Price.\n\nDo you want to continue?"))
+                {
+                    txtSellingPrice.Focus();
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private async Task LoadProductForEdit(int productId)
+        {
+            var result = await _productService.GetByIdAsync(productId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
+
+            var product = result.Data;
+
+            _selectedProductId = product.ProductId;
+
+            txtProductCode.Text = product.ProductCode;
+
+            txtProductName.Text = product.ProductName;
+
+            ComboBoxHelper.SetSelectedValue(cmbCategory, product.CategoryId);
+
+            ComboBoxHelper.SetSelectedValue(cmbBrand, product.BrandId);
+
+            ComboBoxHelper.SetSelectedValue(cmbUnit, product.UnitId);
+
+            txtBarcode.Text = product.Barcode;
+
+            txtPurchasePrice.Text = product.PurchasePrice.ToString("N2");
+
+            txtSellingPrice.Text = product.SellingPrice.ToString("N2");
+
+            txtOpeningStock.Text = product.OpeningStock.ToString("N3");
+
+            txtCurrentStock.Text = product.CurrentStock.ToString("N3");
+
+            txtReorderLevel.Text = product.ReorderLevel.ToString("N3");
+
+            txtDescription.Text = product.Description;
+
+            chkIsActive.Checked = product.IsActive;
+
+            _imagePath = product.ImagePath;
+
+            if (!string.IsNullOrWhiteSpace(_imagePath) &&
+                File.Exists(_imagePath))
+            {
+                picProductImage.Image = Image.FromFile(_imagePath);
+            }
+            else
+            {
+                picProductImage.Image = null;
+            }
+
+            FormStateHelper.SetEditMode(
+                btnSave,
+                btnUpdate,
+                btnDelete);
+        }
+
+        private void dgvProducts_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            dgvProducts_CellClick(sender, e);
         }
     }
 }

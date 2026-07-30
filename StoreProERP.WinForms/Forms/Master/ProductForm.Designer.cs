@@ -649,6 +649,8 @@
             dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvProducts.Size = new Size(1049, 264);
             dgvProducts.TabIndex = 22;
+            dgvProducts.CellClick += dgvProducts_CellClick;
+            dgvProducts.CellDoubleClick += dgvProducts_CellDoubleClick;
             // 
             // colCode
             // 

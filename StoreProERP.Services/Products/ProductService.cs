@@ -114,71 +114,71 @@ public class ProductService : IProductService
     }
     public async Task<ServiceResult> AddAsync(ProductDto dto)
     {
-        if (!await _context.Categories.AnyAsync(c =>
-            c.CategoryId == dto.CategoryId &&
-            c.IsActive))
-        {
-            return ServiceResult.Fail("Please select a valid active category.");
-        }
+        var validation = await ValidateProductAsync(dto);
 
-        var code = await GenerateProductCodeAsync();
+        if (!validation.Success)
+            return validation;
 
         var product = new Product
         {
-            ProductCode = code,
+            ProductCode = dto.ProductCode,
 
-            ProductName = dto.ProductName.Trim(),
+            ProductName = dto.ProductName,
 
             CategoryId = dto.CategoryId,
 
-            Barcode = dto.Barcode?.Trim(),
+            BrandId = dto.BrandId,
+
+            UnitId = dto.UnitId,
+
+            Barcode = dto.Barcode,
 
             PurchasePrice = dto.PurchasePrice,
 
             SellingPrice = dto.SellingPrice,
 
+            OpeningStock = dto.OpeningStock,
+
+            CurrentStock = dto.OpeningStock,
+
             ReorderLevel = dto.ReorderLevel,
 
-            CurrentStock = 0,
+            Description = dto.Description,
 
-            IsActive = dto.IsActive,
+            ImagePath = dto.ImagePath,
 
-            CreatedDate = DateTime.Now,
-            ImagePath = dto.ImagePath
+            IsActive = dto.IsActive
         };
 
         _context.Products.Add(product);
 
         await _context.SaveChangesAsync();
 
-        return ServiceResult.Ok("Product added successfully.");
+        return ServiceResult.Ok("Product saved successfully.");
     }
 
     public async Task<ServiceResult> UpdateAsync(ProductDto dto)
     {
+        var validation = await ValidateProductAsync(dto);
+
+        if (!validation.Success)
+            return validation;
+
         var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.ProductId == dto.ProductId);
+            .FirstOrDefaultAsync(x => x.ProductId == dto.ProductId);
 
         if (product == null)
             return ServiceResult.Fail("Product not found.");
 
-        if (!await _context.Categories.AnyAsync(c =>
-            c.CategoryId == dto.CategoryId &&
-            c.IsActive))
-        {
-            return ServiceResult.Fail("Please select a valid active category.");
-        }
-
-        if (await ExistsCodeAsync(dto.ProductCode, dto.ProductId))
-        {
-            return ServiceResult.Fail("Another product already uses this product code.");
-        }
-
-        product.ProductName = dto.ProductName.Trim();
+        product.ProductName = dto.ProductName;
 
         product.CategoryId = dto.CategoryId;
 
-        product.Barcode = dto.Barcode?.Trim();
+        product.BrandId = dto.BrandId;
+
+        product.UnitId = dto.UnitId;
+
+        product.Barcode = dto.Barcode;
 
         product.PurchasePrice = dto.PurchasePrice;
 
@@ -186,11 +186,13 @@ public class ProductService : IProductService
 
         product.ReorderLevel = dto.ReorderLevel;
 
-        product.IsActive = dto.IsActive;
-
-        product.ModifiedDate = DateTime.Now;
+        product.Description = dto.Description;
 
         product.ImagePath = dto.ImagePath;
+
+        product.IsActive = dto.IsActive;
+
+        // OpeningStock and CurrentStock intentionally not updated here.
 
         await _context.SaveChangesAsync();
 
@@ -234,7 +236,7 @@ public class ProductService : IProductService
             .ToListAsync();
     }
 
-    private async Task<string> GenerateProductCodeAsync()
+    public async Task<string> GenerateProductCodeAsync()
     {
         const string prefix = "PRD";
 
@@ -260,26 +262,55 @@ public class ProductService : IProductService
     {
         return await GenerateProductCodeAsync();
     }
-
     public async Task<ServiceResult> DeactivateAsync(int productId)
     {
         var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.ProductId == productId);
+            .FirstOrDefaultAsync(x => x.ProductId == productId);
 
         if (product == null)
             return ServiceResult.Fail("Product not found.");
 
-        if (!product.IsActive)
-            return ServiceResult.Fail("Product is already inactive.");
-
         product.IsActive = false;
-        product.ModifiedDate = DateTime.Now;
 
         await _context.SaveChangesAsync();
 
         return ServiceResult.Ok("Product deactivated successfully.");
     }
 
+    private async Task<ServiceResult> ValidateProductAsync(ProductDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.ProductName))
+            return ServiceResult.Fail("Product Name is required.");
 
+        if (dto.CategoryId <= 0)
+            return ServiceResult.Fail("Please select a Category.");
+
+        if (dto.BrandId <= 0)
+            return ServiceResult.Fail("Please select a Brand.");
+
+        if (dto.UnitId <= 0)
+            return ServiceResult.Fail("Please select a Unit.");
+
+        if (dto.PurchasePrice < 0)
+            return ServiceResult.Fail("Purchase Price cannot be negative.");
+
+        if (dto.SellingPrice < 0)
+            return ServiceResult.Fail("Selling Price cannot be negative.");
+
+        if (dto.OpeningStock < 0)
+            return ServiceResult.Fail("Opening Stock cannot be negative.");
+
+        if (dto.ReorderLevel < 0)
+            return ServiceResult.Fail("Reorder Level cannot be negative.");
+
+        bool exists = await _context.Products.AnyAsync(x =>
+            x.ProductName == dto.ProductName &&
+            x.ProductId != dto.ProductId);
+
+        if (exists)
+            return ServiceResult.Fail("Product Name already exists.");
+
+        return ServiceResult.Ok();
+    }
 
 }
