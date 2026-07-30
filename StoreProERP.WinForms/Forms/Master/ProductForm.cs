@@ -204,7 +204,7 @@ namespace StoreProERP.Forms.Master
 
             _imagePath = null;
 
-            txtProductCode.Text =  await _productService.GenerateProductCodeAsync();
+            txtProductCode.Text = await _productService.GenerateProductCodeAsync();
 
             txtProductName.Clear();
 
@@ -230,8 +230,8 @@ namespace StoreProERP.Forms.Master
 
             ComboBoxHelper.SelectFirst(cmbUnit);
 
-            picProductImage.Image = null;
-
+            //picProductImage.Image = null;
+            ImageHelper.ClearImage(picProductImage);
             FormStateHelper.SetNewMode(
                 btnSave,
                 btnUpdate,
@@ -446,14 +446,19 @@ namespace StoreProERP.Forms.Master
             //await LoadNextProductCodeAsync();
         }
 
-        private void btnNew_Click(object sender, EventArgs e)
+        private async void btnNew_Click(object sender, EventArgs e)
         {
-            ResetForm();
+            await ResetForm();
         }
+
+        //private async void btnRefresh_Click(object sender, EventArgs e)
+        //{
+        //    await RefreshFormAsync();
+        //}
 
         private async void btnRefresh_Click(object sender, EventArgs e)
         {
-            await RefreshFormAsync();
+            await LoadProductsAsync();
         }
 
         private void btnClose_Click(object sender, EventArgs e)
@@ -470,7 +475,7 @@ namespace StoreProERP.Forms.Master
         {
             if (_selectedProductId == 0)
             {
-                MessageBoxHelper.ShowWarning("Please select a product.");
+                MessageBoxHelper.ShowWarning("Please select a Product.");
                 return;
             }
 
@@ -498,11 +503,11 @@ namespace StoreProERP.Forms.Master
         {
             if (_selectedProductId == 0)
             {
-                MessageBoxHelper.ShowWarning("Please select a product.");
+                MessageBoxHelper.ShowWarning("Please select a Product.");
                 return;
             }
 
-            if (!MessageBoxHelper.Confirm("Deactivate this product?"))
+            if (!MessageBoxHelper.Confirm("Deactivate this Product?"))
                 return;
 
             var result = await _productService.DeactivateAsync(_selectedProductId);
@@ -546,15 +551,17 @@ namespace StoreProERP.Forms.Master
 
                     ||
 
+                     p.BrandName.Contains(search,
+                        StringComparison.OrdinalIgnoreCase)
+
+                    ||
+
                     p.CategoryName.Contains(search,
-                        StringComparison.OrdinalIgnoreCase));
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
             }
 
-            dgvProducts.DataSource = null;
-
-            dgvProducts.DataSource = filtered.ToList();
-
-            dgvProducts.ClearSelection();
+            _bindingSource.DataSource = filtered;
 
             UpdateRecordCount();
         }
@@ -563,28 +570,47 @@ namespace StoreProERP.Forms.Master
         {
             SearchProducts();
         }
+        private void ApplySearch()
+        {
+            string search = txtSearch.Text.Trim().ToLower();
+
+            var filtered = _products.Where(x =>
+
+                x.ProductCode.ToLower().Contains(search)
+
+                || x.ProductName.ToLower().Contains(search)
+
+                || x.CategoryName.ToLower().Contains(search)
+
+                || x.BrandName.ToLower().Contains(search)
+
+                || x.Barcode!.ToLower().Contains(search)
+
+            ).ToList();
+
+            _bindingSource.DataSource = filtered;
+
+            UpdateRecordCount();
+        }
 
         private void btnBrowseImage_Click(object sender, EventArgs e)
         {
-            using OpenFileDialog dialog = new();
+            string? path =
+        ImageHelper.BrowseImage(picProductImage);
 
-            dialog.Filter =
-                "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
-
-            if (dialog.ShowDialog() != DialogResult.OK)
-                return;
-
-            _imagePath = dialog.FileName;
-
-            picProductImage.Image = Image.FromFile(dialog.FileName);
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                _imagePath = path;
+            }
         }
 
         private void btnRemoveImage_Click(object sender, EventArgs e)
         {
             _imagePath = null;
 
-            picProductImage.Image?.Dispose();
-            picProductImage.Image = null;
+            ImageHelper.ClearImage(picProductImage);
+
+            _imagePath = null;
         }
 
         private Image? LoadImage(string imagePath)
@@ -724,15 +750,17 @@ namespace StoreProERP.Forms.Master
 
             _imagePath = product.ImagePath;
 
-            if (!string.IsNullOrWhiteSpace(_imagePath) &&
-                File.Exists(_imagePath))
-            {
-                picProductImage.Image = Image.FromFile(_imagePath);
-            }
-            else
-            {
-                picProductImage.Image = null;
-            }
+            //if (!string.IsNullOrWhiteSpace(_imagePath) &&
+            //    File.Exists(_imagePath))
+            //{
+            //    picProductImage.Image = Image.FromFile(_imagePath);
+            //}
+            //else
+            //{
+            //    picProductImage.Image = null;
+            //}
+
+            ImageHelper.LoadImage(    picProductImage,    _imagePath);
 
             FormStateHelper.SetEditMode(
                 btnSave,
@@ -743,6 +771,33 @@ namespace StoreProERP.Forms.Master
         private void dgvProducts_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             dgvProducts_CellClick(sender, e);
+        }
+
+        private async void ProductForm_KeyDown(    object sender,    KeyEventArgs e)
+        {
+            if (e.Control && e.KeyCode == Keys.N)
+            {
+                await ResetForm();
+                e.SuppressKeyPress = true;
+            }
+            else if (e.Control && e.KeyCode == Keys.S)
+            {
+                if (btnSave.Enabled)
+                    btnSave.PerformClick();
+                else
+                    btnUpdate.PerformClick();
+
+                e.SuppressKeyPress = true;
+            }
+            else if (e.KeyCode == Keys.F5)
+            {
+                await LoadProductsAsync();
+                e.SuppressKeyPress = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                Close();
+            }
         }
     }
 }

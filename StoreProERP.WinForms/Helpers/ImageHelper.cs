@@ -21,12 +21,35 @@ public static class ImageHelper
             : null;
     }
 
+    public static string? BrowseImage(PictureBox pictureBox)
+    {
+        using OpenFileDialog dialog = new();
+
+        dialog.Filter =
+            "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
+
+        dialog.Title = "Select Image";
+
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return null;
+
+        pictureBox.Image?.Dispose();
+
+        pictureBox.Image = Image.FromFile(dialog.FileName);
+
+        return dialog.FileName;
+    }
+
+
     public static void LoadImage(
         PictureBox pictureBox,
         string? imagePath)
     {
-        pictureBox.Image?.Dispose();
-        pictureBox.Image = null;
+        if (pictureBox.Image != null)
+        {
+            pictureBox.Image.Dispose();
+            pictureBox.Image = null;
+        }
 
         if (string.IsNullOrWhiteSpace(imagePath))
             return;

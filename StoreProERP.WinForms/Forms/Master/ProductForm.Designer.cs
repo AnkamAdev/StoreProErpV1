@@ -619,6 +619,7 @@
             txtSearch.Name = "txtSearch";
             txtSearch.Size = new Size(498, 31);
             txtSearch.TabIndex = 21;
+            txtSearch.TextChanged += txtSearch_TextChanged;
             // 
             // grpProductList
             // 
@@ -742,6 +743,7 @@
             Text = "Product Master";
             WindowState = FormWindowState.Maximized;
             Load += ProductForm_Load;
+            KeyDown += ProductForm_KeyDown;
             pnlTopHeader.ResumeLayout(false);
             pnlTopHeader.PerformLayout();
             pnlMainContainer.ResumeLayout(false);
