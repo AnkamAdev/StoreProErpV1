@@ -2,7 +2,7 @@
 using StoreProERP.Data.Context;
 using StoreProERP.Data.Entities;
 using StoreProERP.Services.Common;
-using StoreProERP.Services.DTOs.Products;
+using StoreProERP.Services.DTOs;
 
 namespace StoreProERP.Services.Products;
 
@@ -18,58 +18,92 @@ public class ProductService : IProductService
     public async Task<ServiceResult<List<ProductDto>>> GetAllAsync()
     {
         var products = await _context.Products
-            .AsNoTracking()
-            .Include(p => p.Category)
-            .OrderBy(p => p.ProductName)
-            .Select(p => new ProductDto
+            .Include(x => x.Category)
+            .Include(x => x.Brand)
+            .Include(x => x.Unit)
+            .OrderBy(x => x.ProductName)
+            .Select(x => new ProductDto
             {
-                ProductId = p.ProductId,
-                ProductCode = p.ProductCode,
-                ProductName = p.ProductName,
+                ProductId = x.ProductId,
 
-                CategoryId = p.CategoryId,
-                CategoryName = p.Category!.CategoryName,
+                ProductCode = x.ProductCode,
 
-                Barcode = p.Barcode,
+                ProductName = x.ProductName,
 
-                PurchasePrice = p.PurchasePrice,
-                SellingPrice = p.SellingPrice,
+                CategoryId = x.CategoryId,
+                BrandId = x.BrandId,
+                UnitId = x.UnitId,
 
-                ReorderLevel = p.ReorderLevel,
-                CurrentStock = p.CurrentStock,
+                CategoryName = x.Category.CategoryName,
+                BrandName = x.Brand.BrandName,
+                UnitName = x.Unit.UnitName,
 
-                IsActive = p.IsActive,
-                ImagePath = p.ImagePath
+                Barcode = x.Barcode,
+
+                PurchasePrice = x.PurchasePrice,
+
+                SellingPrice = x.SellingPrice,
+
+                OpeningStock = x.OpeningStock,
+
+                CurrentStock = x.CurrentStock,
+
+                ReorderLevel = x.ReorderLevel,
+
+                Description = x.Description,
+
+                ImagePath = x.ImagePath,
+
+                IsActive = x.IsActive
             })
             .ToListAsync();
 
         return ServiceResult<List<ProductDto>>.Ok(products);
     }
-
-    public async Task<ServiceResult<ProductDto>> GetByIdAsync(int id)
+    public async Task<ServiceResult<ProductDto>> GetByIdAsync(int productId)
     {
         var product = await _context.Products
-            .AsNoTracking()
-            .Include(p => p.Category)
-            .Where(p => p.ProductId == id)
-            .Select(p => new ProductDto
+            .Include(x => x.Category)
+            .Include(x => x.Brand)
+            .Include(x => x.Unit)
+            .Where(x => x.ProductId == productId)
+            .Select(x => new ProductDto
             {
-                ProductId = p.ProductId,
-                ProductCode = p.ProductCode,
-                ProductName = p.ProductName,
+                ProductId = x.ProductId,
 
-                CategoryId = p.CategoryId,
-                CategoryName = p.Category!.CategoryName,
+                ProductCode = x.ProductCode,
 
-                Barcode = p.Barcode,
+                ProductName = x.ProductName,
 
-                PurchasePrice = p.PurchasePrice,
-                SellingPrice = p.SellingPrice,
+                CategoryId = x.CategoryId,
 
-                ReorderLevel = p.ReorderLevel,
-                CurrentStock = p.CurrentStock,
+                BrandId = x.BrandId,
 
-                IsActive = p.IsActive
+                UnitId = x.UnitId,
+
+                CategoryName = x.Category.CategoryName,
+
+                BrandName = x.Brand.BrandName,
+
+                UnitName = x.Unit.UnitName,
+
+                Barcode = x.Barcode,
+
+                PurchasePrice = x.PurchasePrice,
+
+                SellingPrice = x.SellingPrice,
+
+                OpeningStock = x.OpeningStock,
+
+                CurrentStock = x.CurrentStock,
+
+                ReorderLevel = x.ReorderLevel,
+
+                Description = x.Description,
+
+                ImagePath = x.ImagePath,
+
+                IsActive = x.IsActive
             })
             .FirstOrDefaultAsync();
 
@@ -78,7 +112,6 @@ public class ProductService : IProductService
 
         return ServiceResult<ProductDto>.Ok(product);
     }
-
     public async Task<ServiceResult> AddAsync(ProductDto dto)
     {
         if (!await _context.Categories.AnyAsync(c =>
@@ -246,5 +279,7 @@ public class ProductService : IProductService
 
         return ServiceResult.Ok("Product deactivated successfully.");
     }
+
+
 
 }

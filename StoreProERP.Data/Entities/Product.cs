@@ -23,7 +23,7 @@ public class Product
 
     public decimal SellingPrice { get; set; }
 
-    public int ReorderLevel { get; set; }
+    public decimal ReorderLevel { get; set; }
 
     public decimal CurrentStock { get; set; }
 
@@ -31,10 +31,23 @@ public class Product
 
     public DateTime CreatedDate { get; set; }
 
-    public DateTime? ModifiedDate { get; set; }
-
-    public Category? Category { get; set; }
+    public DateTime? ModifiedDate { get; set; } 
 
     [MaxLength(500)]
     public string? ImagePath { get; set; }
+
+    public int BrandId { get; set; }
+
+    public int UnitId { get; set; }
+
+    public decimal OpeningStock { get; set; }
+
+    public string? Description { get; set; }
+
+    public Category Category { get; set; } = null!;
+
+    public Brand Brand { get; set; } = null!;
+
+    public Unit Unit { get; set; } = null!;
+
 }

@@ -1,5 +1,5 @@
 ﻿using StoreProERP.Services.Common;
-using StoreProERP.Services.DTOs.Products;
+using StoreProERP.Services.DTOs;
 
 namespace StoreProERP.Services.Products;
 

@@ -1,8 +1,13 @@
-﻿using StoreProERP.Forms.Common;
+﻿using StoreProERP.Data.Entities;
+using StoreProERP.Forms.Common;
 using StoreProERP.Helpers;
 using StoreProERP.Infrastructure.Helpers;
+using StoreProERP.Services.Brands;
 using StoreProERP.Services.Categories;
-using StoreProERP.Services.DTOs.Products;
+using StoreProERP.Services.DTOs;
+using StoreProERP.Services.DTOs.Categories;
+using StoreProERP.Services.Implementations;
+using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
 using System;
 using System.Collections.Generic;
@@ -25,16 +30,41 @@ namespace StoreProERP.Forms.Master
 
         private int _selectedProductId;
 
-        private string? _selectedImageFile;
+        private string? _imagePath;
+
+        private readonly IBrandService _brandService;
+
+        private readonly IUnitService _unitService;
 
         public ProductForm(
-            IProductService productService,
-            ICategoryService categoryService)
+                            IProductService productService,
+                            ICategoryService categoryService,
+                            IBrandService brandService,
+                            IUnitService unitService)
         {
             InitializeComponent();
 
             _productService = productService;
             _categoryService = categoryService;
+            _brandService = brandService;
+            _unitService = unitService;
+
+            txtPurchasePrice.KeyPress += InputValidationHelper.AllowDecimalOnly;
+            txtSellingPrice.KeyPress += InputValidationHelper.AllowDecimalOnly;
+            txtOpeningStock.KeyPress += InputValidationHelper.AllowDecimalOnly;
+            txtReorderLevel.KeyPress += InputValidationHelper.AllowDecimalOnly;
+
+            txtPurchasePrice.Leave += (_, _) =>
+                 InputValidationHelper.FormatDecimal(txtPurchasePrice);
+
+            txtSellingPrice.Leave += (_, _) =>
+                InputValidationHelper.FormatDecimal(txtSellingPrice);
+
+            txtOpeningStock.Leave += (_, _) =>
+                InputValidationHelper.FormatDecimal(txtOpeningStock, 3);
+
+            txtReorderLevel.Leave += (_, _) =>
+                InputValidationHelper.FormatDecimal(txtReorderLevel, 3);
         }
 
         private void grpBoxProductInformation_Enter(object sender, EventArgs e)
@@ -43,15 +73,61 @@ namespace StoreProERP.Forms.Master
         }
         private async Task LoadCategoriesAsync()
         {
-            var categories = await _categoryService.GetLookupAsync();
+            var result = await _categoryService.GetAllAsync();
 
-            cmbCategory.DataSource = categories;
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
 
-            cmbCategory.DisplayMember = "Name";
+            ComboBoxHelper.Bind(
+                cmbCategory,
+                result.Data,
+                nameof(CategoryDto.CategoryName),
+                nameof(CategoryDto.CategoryId));
+        }
 
-            cmbCategory.ValueMember = "Id";
+        private async Task LoadBrandsAsync()
+        {
+            var result = await _brandService.GetAllAsync();
 
-            cmbCategory.SelectedIndex = -1;
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
+
+            ComboBoxHelper.Bind(
+                cmbBrand,
+                result.Data,
+                nameof(BrandDto.BrandName),
+                nameof(BrandDto.BrandId));
+        }
+
+        private async Task LoadUnitsAsync()
+        {
+            var result = await _unitService.GetAllAsync();
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
+
+            ComboBoxHelper.Bind(
+                cmbUnit,
+                result.Data,
+                nameof(UnitDto.UnitName),
+                nameof(UnitDto.UnitId));
+        }
+        private async Task LoadLookupsAsync()
+        {
+            await LoadCategoriesAsync();
+
+            await LoadBrandsAsync();
+
+            await LoadUnitsAsync();
         }
 
         private async Task LoadProductsAsync()
@@ -92,11 +168,11 @@ namespace StoreProERP.Forms.Master
 
             txtBarcode.Clear();
 
-            nudPurchasePrice.Value = 0;
+            txtPurchasePrice.Text = "0.00";
 
-            nudSellingPrice.Value = 0;
+            txtSellingPrice.Text = "0.00";
 
-            nudReorderLevel.Value = 0;
+            txtReorderLevel.Text = "0.00";
 
             txtCurrentStock.Text = "0.00";
 
@@ -108,9 +184,9 @@ namespace StoreProERP.Forms.Master
 
             UpdateButtonStates();
 
-            txtImagePath.Clear();
+            _imagePath = null;
 
-            picProduct.Image = null;
+            picProductImage.Image = null;
 
             txtProductName.Focus();
         }
@@ -130,7 +206,7 @@ namespace StoreProERP.Forms.Master
 
         private async void ProductForm_Load(object sender, EventArgs e)
         {
-            await LoadCategoriesAsync();
+            await LoadLookupsAsync();
 
             await LoadProductsAsync();
 
@@ -145,28 +221,33 @@ namespace StoreProERP.Forms.Master
             {
                 ProductId = _selectedProductId,
 
-                ProductCode = txtProductCode.Text,
+                ProductCode = txtProductCode.Text.Trim(),
 
                 ProductName = txtProductName.Text.Trim(),
 
-                CategoryId = cmbCategory.SelectedValue == null
-                                ? 0
-                                : (int)cmbCategory.SelectedValue,
+                CategoryId = ComboBoxHelper.GetSelectedInt(cmbCategory),
+
+                BrandId = ComboBoxHelper.GetSelectedInt(cmbBrand),
+
+                UnitId = ComboBoxHelper.GetSelectedInt(cmbUnit),
 
                 Barcode = txtBarcode.Text.Trim(),
 
-                PurchasePrice = nudPurchasePrice.Value,
+                PurchasePrice = InputValidationHelper.GetDecimalValue(txtPurchasePrice),
 
-                SellingPrice = nudSellingPrice.Value,
+                SellingPrice = InputValidationHelper.GetDecimalValue(txtSellingPrice),
 
-                ReorderLevel = (int)nudReorderLevel.Value,
+                OpeningStock = InputValidationHelper.GetDecimalValue(txtOpeningStock),
 
-                CurrentStock = decimal.TryParse(txtCurrentStock.Text, out var stock)
-                    ? stock
-                    : 0m,
+                ReorderLevel = InputValidationHelper.GetDecimalValue(txtReorderLevel),
 
-                IsActive = chkIsActive.Checked,
-                ImagePath = txtImagePath.Text
+                Description = string.IsNullOrWhiteSpace(txtDescription.Text)
+                    ? null
+                    : txtDescription.Text.Trim(),
+
+                ImagePath = _imagePath,
+
+                IsActive = chkIsActive.Checked
             };
         }
 
@@ -182,19 +263,17 @@ namespace StoreProERP.Forms.Master
 
             txtBarcode.Text = dto.Barcode;
 
-            nudPurchasePrice.Value = dto.PurchasePrice;
+            txtPurchasePrice.Text = dto.PurchasePrice.ToString("0.00");
 
-            nudSellingPrice.Value = dto.SellingPrice;
+            txtSellingPrice.Text = dto.SellingPrice.ToString("0.00");
 
-            nudReorderLevel.Value = dto.ReorderLevel;
+            txtReorderLevel.Text = dto.ReorderLevel.ToString("0.00");
 
             txtCurrentStock.Text = dto.CurrentStock.ToString("0.00");
 
             chkIsActive.Checked = dto.IsActive;
-
-            txtImagePath.Text = dto.ImagePath;
-
-            _selectedImageFile = null;
+             
+            _imagePath = dto.ImagePath;
 
             if (!string.IsNullOrWhiteSpace(dto.ImagePath))
             {
@@ -203,17 +282,17 @@ namespace StoreProERP.Forms.Master
 
                 if (File.Exists(fullPath))
                 {
-                   
-                    picProduct.Image = LoadImage(fullPath);
+
+                    picProductImage.Image = LoadImage(fullPath);
                 }
                 else
                 {
-                    picProduct.Image = null;
+                    picProductImage.Image = null;
                 }
             }
             else
             {
-                picProduct.Image = null;
+                picProductImage.Image = null;
             }
             //ConfigureProductGrid();
             UpdateButtonStates();
@@ -241,17 +320,17 @@ namespace StoreProERP.Forms.Master
                 return false;
             }
 
-            if (nudPurchasePrice.Value < 0)
+            if (InputValidationHelper.GetDecimalValue(txtPurchasePrice) < 0)
             {
                 ShowError("Purchase Price cannot be negative.");
-                nudPurchasePrice.Focus();
+                txtPurchasePrice.Focus();
                 return false;
             }
 
-            if (nudSellingPrice.Value < nudPurchasePrice.Value)
+            if (InputValidationHelper.GetDecimalValue(txtSellingPrice) < InputValidationHelper.GetDecimalValue(txtPurchasePrice))
             {
                 ShowError("Selling Price cannot be less than Purchase Price.");
-                nudSellingPrice.Focus();
+                txtSellingPrice.Focus();
                 return false;
             }
 
@@ -262,10 +341,10 @@ namespace StoreProERP.Forms.Master
                 return false;
             }
 
-            if (nudSellingPrice.Value == 0)
+            if (InputValidationHelper.GetDecimalValue(txtSellingPrice) == 0)
             {
                 ShowError("Selling Price must be greater than zero.");
-                nudSellingPrice.Focus();
+                txtSellingPrice.Focus();
                 return false;
             }
 
@@ -280,11 +359,11 @@ namespace StoreProERP.Forms.Master
             try
             {
                 var dto = BuildProductDto();
-                if (!string.IsNullOrWhiteSpace(_selectedImageFile))
+                if (!string.IsNullOrWhiteSpace(_imagePath))
                 {
                     dto.ImagePath =
                         ImageStorageHelper.SaveProductImage(
-                            _selectedImageFile,
+                            _imagePath,
                             txtProductCode.Text);
                 }
 
@@ -344,11 +423,11 @@ namespace StoreProERP.Forms.Master
             {
                 var dto = BuildProductDto();
 
-                if (!string.IsNullOrWhiteSpace(_selectedImageFile))
+                if (!string.IsNullOrWhiteSpace(_imagePath))
                 {
                     dto.ImagePath =
                         ImageStorageHelper.SaveProductImage(
-                            _selectedImageFile,
+                            _imagePath,
                             txtProductCode.Text);
                 }
 
@@ -454,17 +533,17 @@ namespace StoreProERP.Forms.Master
             if (dialog.ShowDialog() != DialogResult.OK)
                 return;
 
-            _selectedImageFile = dialog.FileName;
+            _imagePath = dialog.FileName;
 
-            picProduct.Image = Image.FromFile(dialog.FileName);
+            picProductImage.Image = Image.FromFile(dialog.FileName);
         }
 
         private void btnRemoveImage_Click(object sender, EventArgs e)
         {
-            _selectedImageFile = null;
+            _imagePath = null;
 
-            picProduct.Image?.Dispose();
-            picProduct.Image = null;
+            picProductImage.Image?.Dispose();
+            picProductImage.Image = null;
         }
 
         private Image? LoadImage(string imagePath)
