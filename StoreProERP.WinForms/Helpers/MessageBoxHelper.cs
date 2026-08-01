@@ -38,4 +38,13 @@ public static class MessageBoxHelper
             MessageBoxIcon.Question)
             == DialogResult.Yes;
     }
+
+    public static void ShowInformation(string message)
+    {
+        MessageBox.Show(
+             message,
+             "Information",
+             MessageBoxButtons.OK,
+             MessageBoxIcon.Information);
+    }
 }

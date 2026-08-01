@@ -192,4 +192,26 @@ public class SupplierService : ISupplierService
 
         return ServiceResult.Ok("Supplier deactivated successfully.");
     }
+
+    public async Task<ServiceResult<List<SupplierDto>>> GetActiveAsync()
+    {
+        var suppliers = await _context.Suppliers
+            .Where(x => x.IsActive)
+            .OrderBy(x => x.SupplierName)
+            .Select(x => new SupplierDto
+            {
+                SupplierId = x.SupplierId,
+                SupplierCode = x.SupplierCode,
+                SupplierName = x.SupplierName,
+                ContactPerson = x.ContactPerson,
+                MobileNo = x.MobileNo,
+                Email = x.Email,
+                AddressLine1 = x.AddressLine1,
+                CreditLimit = x.CreditLimit,
+                IsActive = x.IsActive
+            })
+            .ToListAsync();
+
+        return ServiceResult<List<SupplierDto>>.Ok(suppliers);
+    }
 }

@@ -19,6 +19,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Unit> Units => Set<Unit>();
     public DbSet<Brand> Brands => Set<Brand>();
 
+    public DbSet<Purchase> Purchases => Set<Purchase>();
+    public DbSet<PurchaseDetail> PurchaseDetails => Set<PurchaseDetail>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

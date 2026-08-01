@@ -192,5 +192,78 @@ namespace StoreProERP.Forms
 
             form.Show(); ;
         }
+
+        private void newPurchasetoolStripButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void purchaseInvoiceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+                  .OfType<PurchaseForm>()
+                  .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                              .Services
+                              .GetRequiredService<PurchaseForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
+
+        private void purchaseToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void newPurchaseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+                  .OfType<PurchaseForm>()
+                  .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                              .Services
+                              .GetRequiredService<PurchaseForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
+
+        private void purchaseListToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var existingForm = MdiChildren
+    .OfType<PurchaseListForm>()
+    .FirstOrDefault();
+
+            if (existingForm != null)
+            {
+                existingForm.Activate();
+                return;
+            }
+
+            var form = Program.AppHost!
+                .Services
+                .GetRequiredService<PurchaseListForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
     }
 }

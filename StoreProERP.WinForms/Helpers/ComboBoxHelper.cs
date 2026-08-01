@@ -35,6 +35,26 @@ public static class ComboBoxHelper
         comboBox.DataSource = data;
     }
 
+    public static void Bind<T>(
+    ComboBox comboBox,
+    List<T> data,
+    string displayMember,
+    string valueMember,
+    T allItem)
+    {
+        Configure(comboBox, displayMember, valueMember);
+
+        List<T> items = new();
+
+        items.Add(allItem);
+
+        items.AddRange(data);
+
+        comboBox.DataSource = null;
+
+        comboBox.DataSource = items;
+    }
+
     /// <summary>
     /// Clears a ComboBox.
     /// </summary>
@@ -72,5 +92,16 @@ public static class ComboBoxHelper
             return 0;
 
         return Convert.ToInt32(comboBox.SelectedValue);
+    }
+
+    public static int? SelectedValueAsInt(ComboBox comboBox)
+    {
+        if (comboBox.SelectedValue == null)
+            return null;
+
+        if (!int.TryParse(comboBox.SelectedValue.ToString(), out int value))
+            return null;
+
+        return value == 0 ? null : value;
     }
 }

@@ -76,14 +76,6 @@
             txtSearch = new TextBox();
             grpProductList = new GroupBox();
             dgvProducts = new DataGridView();
-            colCode = new DataGridViewTextBoxColumn();
-            colProduct = new DataGridViewTextBoxColumn();
-            colCategory = new DataGridViewTextBoxColumn();
-            colBrand = new DataGridViewTextBoxColumn();
-            colUnit = new DataGridViewTextBoxColumn();
-            colSellingPrice = new DataGridViewTextBoxColumn();
-            colStock = new DataGridViewTextBoxColumn();
-            colActive = new DataGridViewTextBoxColumn();
             lblRecordCount = new Label();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
@@ -639,7 +631,6 @@
             dgvProducts.AllowUserToAddRows = false;
             dgvProducts.BackgroundColor = Color.White;
             dgvProducts.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvProducts.Columns.AddRange(new DataGridViewColumn[] { colCode, colProduct, colCategory, colBrand, colUnit, colSellingPrice, colStock, colActive });
             dgvProducts.Dock = DockStyle.Fill;
             dgvProducts.Font = new Font("Segoe UI", 9F);
             dgvProducts.Location = new Point(4, 31);
@@ -652,70 +643,6 @@
             dgvProducts.TabIndex = 22;
             dgvProducts.CellClick += dgvProducts_CellClick;
             dgvProducts.CellDoubleClick += dgvProducts_CellDoubleClick;
-            // 
-            // colCode
-            // 
-            colCode.HeaderText = "Code";
-            colCode.MinimumWidth = 8;
-            colCode.Name = "colCode";
-            colCode.ReadOnly = true;
-            colCode.Width = 150;
-            // 
-            // colProduct
-            // 
-            colProduct.HeaderText = "Product";
-            colProduct.MinimumWidth = 8;
-            colProduct.Name = "colProduct";
-            colProduct.ReadOnly = true;
-            colProduct.Width = 150;
-            // 
-            // colCategory
-            // 
-            colCategory.HeaderText = "Category";
-            colCategory.MinimumWidth = 8;
-            colCategory.Name = "colCategory";
-            colCategory.ReadOnly = true;
-            colCategory.Width = 150;
-            // 
-            // colBrand
-            // 
-            colBrand.HeaderText = "Brand";
-            colBrand.MinimumWidth = 8;
-            colBrand.Name = "colBrand";
-            colBrand.ReadOnly = true;
-            colBrand.Width = 150;
-            // 
-            // colUnit
-            // 
-            colUnit.HeaderText = "Unit";
-            colUnit.MinimumWidth = 8;
-            colUnit.Name = "colUnit";
-            colUnit.ReadOnly = true;
-            colUnit.Width = 150;
-            // 
-            // colSellingPrice
-            // 
-            colSellingPrice.HeaderText = "Selling Price";
-            colSellingPrice.MinimumWidth = 8;
-            colSellingPrice.Name = "colSellingPrice";
-            colSellingPrice.ReadOnly = true;
-            colSellingPrice.Width = 150;
-            // 
-            // colStock
-            // 
-            colStock.HeaderText = "Stock";
-            colStock.MinimumWidth = 8;
-            colStock.Name = "colStock";
-            colStock.ReadOnly = true;
-            colStock.Width = 150;
-            // 
-            // colActive
-            // 
-            colActive.HeaderText = "Active";
-            colActive.MinimumWidth = 8;
-            colActive.Name = "colActive";
-            colActive.ReadOnly = true;
-            colActive.Width = 150;
             // 
             // lblRecordCount
             // 
@@ -809,14 +736,6 @@
             private System.Windows.Forms.TextBox txtSearch;
             private System.Windows.Forms.GroupBox grpProductList;
             private System.Windows.Forms.DataGridView dgvProducts;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colCode;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colProduct;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colCategory;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colBrand;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colUnit;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colSellingPrice;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colStock;
-            private System.Windows.Forms.DataGridViewTextBoxColumn colActive;
             private System.Windows.Forms.Label lblRecordCount;
         }
     }

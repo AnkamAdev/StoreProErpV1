@@ -16,4 +16,6 @@ public interface ISupplierService
     Task<ServiceResult> DeactivateAsync(int supplierId);
 
     Task<ServiceResult<string>> GenerateSupplierCodeAsync();
+
+    Task<ServiceResult<List<SupplierDto>>> GetActiveAsync();
 }

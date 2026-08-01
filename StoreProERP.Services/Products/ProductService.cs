@@ -313,4 +313,55 @@ public class ProductService : IProductService
         return ServiceResult.Ok();
     }
 
+    public async Task<ServiceResult<List<ProductDto>>> GetActiveAsync()
+    {
+        var products = await _context.Products
+            .Include(x => x.Category)
+            .Include(x => x.Brand)
+            .Include(x => x.Unit)
+            .Where(x => x.IsActive)
+            .OrderBy(x => x.ProductName)
+            .Select(x => new ProductDto
+            {
+                ProductId = x.ProductId,
+
+                ProductCode = x.ProductCode,
+
+                ProductName = x.ProductName,
+
+                CategoryId = x.CategoryId,
+
+                CategoryName = x.Category.CategoryName,
+
+                BrandId = x.BrandId,
+
+                BrandName = x.Brand.BrandName,
+
+                UnitId = x.UnitId,
+
+                UnitName = x.Unit.UnitName,
+
+                Barcode = x.Barcode,
+
+                PurchasePrice = x.PurchasePrice,
+
+                SellingPrice = x.SellingPrice,
+
+                OpeningStock = x.OpeningStock,
+
+                CurrentStock = x.CurrentStock,
+
+                ReorderLevel = x.ReorderLevel,
+
+                Description = x.Description,
+
+                ImagePath = x.ImagePath,
+
+                IsActive = x.IsActive
+            })
+            .ToListAsync();
+
+        return ServiceResult<List<ProductDto>>.Ok(products);
+    }
+
 }

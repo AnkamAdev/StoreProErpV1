@@ -3,22 +3,30 @@
 public static class FormStateHelper
 {
     public static void SetEditMode(
-        Button btnSave,
-        Button btnUpdate,
-        Button btnDelete)
+     Button btnSave,
+     Button? btnUpdate,
+     Button? btnDelete)
     {
         btnSave.Enabled = false;
-        btnUpdate.Enabled = true;
-        btnDelete.Enabled = true;
+
+        if (btnUpdate != null)
+            btnUpdate.Enabled = true;
+
+        if (btnDelete != null)
+            btnDelete.Enabled = true;
     }
 
     public static void SetNewMode(
         Button btnSave,
-        Button btnUpdate,
-        Button btnDelete)
+        Button? btnUpdate,
+        Button? btnDelete)
     {
         btnSave.Enabled = true;
-        btnUpdate.Enabled = false;
-        btnDelete.Enabled = false;
+
+        if (btnUpdate != null)
+            btnUpdate.Enabled = false;
+
+        if (btnDelete != null)
+            btnDelete.Enabled = false;
     }
 }

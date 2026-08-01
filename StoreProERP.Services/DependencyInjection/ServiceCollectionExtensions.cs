@@ -7,6 +7,7 @@ using StoreProERP.Services.Implementations;
 using StoreProERP.Services.Initialization;
 using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
+using StoreProERP.Services.Purchases;
 
 namespace StoreProERP.Services.DependencyInjection;
 
@@ -23,6 +24,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISupplierService, SupplierService>();
         services.AddScoped<IUnitService, UnitService>();
         services.AddScoped<IBrandService, BrandService>();
+        services.AddScoped<IPurchaseService, PurchaseService>();
 
         return services;
     }

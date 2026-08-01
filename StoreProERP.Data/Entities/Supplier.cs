@@ -1,4 +1,4 @@
-﻿namespace StoreProERP.Data.Entities;
+﻿    namespace StoreProERP.Data.Entities;
 
 public class Supplier
 {
@@ -45,4 +45,7 @@ public class Supplier
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
+
+    public ICollection<Purchase> Purchases { get; set; }
+    = new List<Purchase>();
 }

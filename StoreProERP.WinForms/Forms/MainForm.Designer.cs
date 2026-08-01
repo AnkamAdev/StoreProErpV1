@@ -42,6 +42,7 @@
             suppliersToolStripMenuItem = new ToolStripMenuItem();
             usersToolStripMenuItem = new ToolStripMenuItem();
             unitsToolStripMenuItem = new ToolStripMenuItem();
+            brandsToolStripMenuItem = new ToolStripMenuItem();
             inventoryToolStripMenuItem = new ToolStripMenuItem();
             stockEntryToolStripMenuItem = new ToolStripMenuItem();
             stockAdjustmentToolStripMenuItem = new ToolStripMenuItem();
@@ -81,7 +82,11 @@
             lblDatabase = new ToolStripStatusLabel();
             lblStatus = new ToolStripStatusLabel();
             tmrClock = new System.Windows.Forms.Timer(components);
-            brandsToolStripMenuItem = new ToolStripMenuItem();
+            transactionsToolStripMenuItem = new ToolStripMenuItem();
+            purchaseToolStripMenuItem1 = new ToolStripMenuItem();
+            salesToolStripMenuItem1 = new ToolStripMenuItem();
+            newPurchaseToolStripMenuItem = new ToolStripMenuItem();
+            purchaseListToolStripMenuItem = new ToolStripMenuItem();
             menuMain.SuspendLayout();
             toolMain.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -90,7 +95,7 @@
             // menuMain
             // 
             menuMain.ImageScalingSize = new Size(24, 24);
-            menuMain.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, masterToolStripMenuItem, inventoryToolStripMenuItem, salesToolStripMenuItem, purchaseToolStripMenuItem, reportsToolStripMenuItem, administrationToolStripMenuItem, helpToolStripMenuItem });
+            menuMain.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, masterToolStripMenuItem, inventoryToolStripMenuItem, salesToolStripMenuItem, purchaseToolStripMenuItem, reportsToolStripMenuItem, administrationToolStripMenuItem, helpToolStripMenuItem, transactionsToolStripMenuItem });
             menuMain.Location = new Point(0, 0);
             menuMain.Name = "menuMain";
             menuMain.Size = new Size(937, 33);
@@ -134,43 +139,50 @@
             // categoriesToolStripMenuItem
             // 
             categoriesToolStripMenuItem.Name = "categoriesToolStripMenuItem";
-            categoriesToolStripMenuItem.Size = new Size(270, 34);
+            categoriesToolStripMenuItem.Size = new Size(199, 34);
             categoriesToolStripMenuItem.Text = "Categories";
             categoriesToolStripMenuItem.Click += categoriesToolStripMenuItem_Click;
             // 
             // productsToolStripMenuItem
             // 
             productsToolStripMenuItem.Name = "productsToolStripMenuItem";
-            productsToolStripMenuItem.Size = new Size(270, 34);
+            productsToolStripMenuItem.Size = new Size(199, 34);
             productsToolStripMenuItem.Text = "Products";
             productsToolStripMenuItem.Click += productsToolStripMenuItem_Click;
             // 
             // customersToolStripMenuItem
             // 
             customersToolStripMenuItem.Name = "customersToolStripMenuItem";
-            customersToolStripMenuItem.Size = new Size(270, 34);
+            customersToolStripMenuItem.Size = new Size(199, 34);
             customersToolStripMenuItem.Text = "Customers";
             customersToolStripMenuItem.Click += customersToolStripMenuItem_Click;
             // 
             // suppliersToolStripMenuItem
             // 
             suppliersToolStripMenuItem.Name = "suppliersToolStripMenuItem";
-            suppliersToolStripMenuItem.Size = new Size(270, 34);
+            suppliersToolStripMenuItem.Size = new Size(199, 34);
             suppliersToolStripMenuItem.Text = "Suppliers";
             suppliersToolStripMenuItem.Click += suppliersToolStripMenuItem_Click;
             // 
             // usersToolStripMenuItem
             // 
             usersToolStripMenuItem.Name = "usersToolStripMenuItem";
-            usersToolStripMenuItem.Size = new Size(270, 34);
+            usersToolStripMenuItem.Size = new Size(199, 34);
             usersToolStripMenuItem.Text = "Users";
             // 
             // unitsToolStripMenuItem
             // 
             unitsToolStripMenuItem.Name = "unitsToolStripMenuItem";
-            unitsToolStripMenuItem.Size = new Size(270, 34);
+            unitsToolStripMenuItem.Size = new Size(199, 34);
             unitsToolStripMenuItem.Text = "Units";
             unitsToolStripMenuItem.Click += unitsToolStripMenuItem_Click;
+            // 
+            // brandsToolStripMenuItem
+            // 
+            brandsToolStripMenuItem.Name = "brandsToolStripMenuItem";
+            brandsToolStripMenuItem.Size = new Size(199, 34);
+            brandsToolStripMenuItem.Text = "Brands";
+            brandsToolStripMenuItem.Click += brandsToolStripMenuItem_Click;
             // 
             // inventoryToolStripMenuItem
             // 
@@ -240,6 +252,7 @@
             purchaseInvoiceToolStripMenuItem.Name = "purchaseInvoiceToolStripMenuItem";
             purchaseInvoiceToolStripMenuItem.Size = new Size(246, 34);
             purchaseInvoiceToolStripMenuItem.Text = "Purchase Invoice";
+            purchaseInvoiceToolStripMenuItem.Click += purchaseInvoiceToolStripMenuItem_Click;
             // 
             // purchaseReturnToolStripMenuItem
             // 
@@ -362,6 +375,7 @@
             newPurchasetoolStripButton.Name = "newPurchasetoolStripButton";
             newPurchasetoolStripButton.Size = new Size(126, 29);
             newPurchasetoolStripButton.Text = "New Purchase";
+            newPurchasetoolStripButton.Click += newPurchasetoolStripButton_Click;
             // 
             // ProductstoolStripButton
             // 
@@ -439,12 +453,40 @@
             tmrClock.Interval = 1000;
             tmrClock.Tick += tmrClock_Tick;
             // 
-            // brandsToolStripMenuItem
+            // transactionsToolStripMenuItem
             // 
-            brandsToolStripMenuItem.Name = "brandsToolStripMenuItem";
-            brandsToolStripMenuItem.Size = new Size(270, 34);
-            brandsToolStripMenuItem.Text = "Brands";
-            brandsToolStripMenuItem.Click += brandsToolStripMenuItem_Click;
+            transactionsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { purchaseToolStripMenuItem1, salesToolStripMenuItem1 });
+            transactionsToolStripMenuItem.Name = "transactionsToolStripMenuItem";
+            transactionsToolStripMenuItem.Size = new Size(124, 29);
+            transactionsToolStripMenuItem.Text = "Transactions";
+            // 
+            // purchaseToolStripMenuItem1
+            // 
+            purchaseToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { newPurchaseToolStripMenuItem, purchaseListToolStripMenuItem });
+            purchaseToolStripMenuItem1.Name = "purchaseToolStripMenuItem1";
+            purchaseToolStripMenuItem1.Size = new Size(270, 34);
+            purchaseToolStripMenuItem1.Text = "Purchases";
+            purchaseToolStripMenuItem1.Click += purchaseToolStripMenuItem1_Click;
+            // 
+            // salesToolStripMenuItem1
+            // 
+            salesToolStripMenuItem1.Name = "salesToolStripMenuItem1";
+            salesToolStripMenuItem1.Size = new Size(270, 34);
+            salesToolStripMenuItem1.Text = "Sales";
+            // 
+            // newPurchaseToolStripMenuItem
+            // 
+            newPurchaseToolStripMenuItem.Name = "newPurchaseToolStripMenuItem";
+            newPurchaseToolStripMenuItem.Size = new Size(270, 34);
+            newPurchaseToolStripMenuItem.Text = "New Purchase";
+            newPurchaseToolStripMenuItem.Click += newPurchaseToolStripMenuItem_Click;
+            // 
+            // purchaseListToolStripMenuItem
+            // 
+            purchaseListToolStripMenuItem.Name = "purchaseListToolStripMenuItem";
+            purchaseListToolStripMenuItem.Size = new Size(270, 34);
+            purchaseListToolStripMenuItem.Text = "Purchase List";
+            purchaseListToolStripMenuItem.Click += purchaseListToolStripMenuItem_Click;
             // 
             // MainForm
             // 
@@ -523,5 +565,10 @@
         private System.Windows.Forms.Timer tmrClock;
         private ToolStripMenuItem unitsToolStripMenuItem;
         private ToolStripMenuItem brandsToolStripMenuItem;
+        private ToolStripMenuItem transactionsToolStripMenuItem;
+        private ToolStripMenuItem purchaseToolStripMenuItem1;
+        private ToolStripMenuItem newPurchaseToolStripMenuItem;
+        private ToolStripMenuItem purchaseListToolStripMenuItem;
+        private ToolStripMenuItem salesToolStripMenuItem1;
     }
 }
