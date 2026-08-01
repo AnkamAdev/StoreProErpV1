@@ -104,4 +104,11 @@ public static class ComboBoxHelper
 
         return value == 0 ? null : value;
     }
+
+    public static void SelectValue(
+    ComboBox comboBox,
+    object value)
+    {
+        comboBox.SelectedValue = value;
+    }
 }

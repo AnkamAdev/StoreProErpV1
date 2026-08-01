@@ -173,67 +173,64 @@ public class PurchaseService : IPurchaseService
         return ServiceResult<List<PurchaseDto>>.Ok(purchases);
     }
 
-    public async Task<ServiceResult<PurchaseDto>> GetByIdAsync(int purchaseId)
+    public async Task<ServiceResult<PurchaseDto>>
+    GetByIdAsync(int purchaseId)
     {
-        var purchase = await _context.Purchases
-
-            .Include(p => p.Supplier)
-
-            .Include(p => p.PurchaseDetails)
-
-                .ThenInclude(d => d.Product)
-
-                    .ThenInclude(product => product.Unit)
-
-            .FirstOrDefaultAsync(p => p.PurchaseId == purchaseId);
-
-        if (purchase == null)
-            return ServiceResult<PurchaseDto>.Fail("Purchase not found.");
-
-        PurchaseDto dto = new()
+        try
         {
-            PurchaseId = purchase.PurchaseId,
+            var purchase = await _context.Purchases
+                .Include(x => x.Supplier)
+                .Include(x => x.PurchaseDetails)
+                    .ThenInclude(d => d.Product)
+                        .ThenInclude(p => p.Unit)
+                .FirstOrDefaultAsync(x =>
+                    x.PurchaseId == purchaseId);
 
-            PurchaseNo = purchase.PurchaseNo,
+            if (purchase == null)
+                return ServiceResult<PurchaseDto>
+                    .Fail("Purchase not found.");
 
-            PurchaseDate = purchase.PurchaseDate,
-
-            SupplierId = purchase.SupplierId,
-
-            SupplierName = purchase.Supplier.SupplierName,
-
-            InvoiceNo = purchase.InvoiceNo,
-
-            TotalAmount = purchase.TotalAmount,
-
-            Remarks = purchase.Remarks,
-
-            IsCancelled = purchase.IsCancelled
-        };
-
-        foreach (var item in purchase.PurchaseDetails)
-        {
-            dto.Details.Add(new PurchaseDetailDto
+            PurchaseDto dto = new()
             {
-                PurchaseDetailId = item.PurchaseDetailId,
+                PurchaseId = purchase.PurchaseId,
+                PurchaseNo = purchase.PurchaseNo,
+                PurchaseDate = purchase.PurchaseDate,
+                SupplierId = purchase.SupplierId,
+                SupplierName = purchase.Supplier.SupplierName,
+                InvoiceNo = purchase.InvoiceNo,
+                TotalAmount = purchase.TotalAmount,
+                Remarks = purchase.Remarks,
+                IsCancelled = purchase.IsCancelled
+            };
 
-                ProductId = item.ProductId,
+            foreach (var detail in purchase.PurchaseDetails)
+            {
+                dto.Details.Add(new PurchaseDetailDto
+                {
+                    PurchaseDetailId = detail.PurchaseDetailId,
 
-                ProductCode = item.Product.ProductCode,
+                    ProductId = detail.ProductId,
 
-                ProductName = item.Product.ProductName,
+                    ProductCode = detail.Product.ProductCode,
 
-                UnitName = item.Product.Unit.UnitName,
+                    ProductName = detail.Product.ProductName,
 
-                Quantity = item.Quantity,
+                    UnitName = detail.Product.Unit.UnitName,
 
-                PurchasePrice = item.PurchasePrice,
+                    Quantity = detail.Quantity,
 
-                LineTotal = item.LineTotal
-            });
+                    PurchasePrice = detail.PurchasePrice,
+
+                    LineTotal = detail.LineTotal
+                });
+            }
+
+            return ServiceResult<PurchaseDto>.Ok(dto);
         }
-
-        return ServiceResult<PurchaseDto>.Ok(dto);
+        catch (Exception ex)
+        {
+            return ServiceResult<PurchaseDto>.Fail(ex.Message);
+        }
     }
 
     public async Task<ServiceResult<List<PurchaseDto>>> SearchAsync(

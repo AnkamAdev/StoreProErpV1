@@ -2,6 +2,7 @@
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
+using StoreProERP.Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -27,7 +28,11 @@ namespace StoreProERP.Forms
         private readonly List<PurchaseDetailDto> _details = new();
 
         private int _selectedPurchaseId = 0;
-        
+
+        private FormMode _formMode = FormMode.Add;
+
+        private int _purchaseId;
+
         public PurchaseForm(
             IPurchaseService purchaseService,
             ISupplierService supplierService,
@@ -44,14 +49,27 @@ namespace StoreProERP.Forms
 
         private async void PurchaseForm_Load(object sender, EventArgs e)
         {
+            MessageBox.Show(GetHashCode().ToString());
+
             dgvPurchaseDetails.DataError += dgvPurchaseDetails_DataError;
             _bindingSource.DataSource = _details;
             dgvPurchaseDetails.DataSource = _bindingSource;
+
+
             await LoadSuppliersAsync();
 
             await LoadProductsAsync();
 
-            await ResetForm();
+            if (_formMode == FormMode.Add)
+            {
+                await ResetForm();
+            }
+            else
+            {
+                await LoadPurchaseDataAsync();
+
+                SetViewMode();
+            }
         }
 
         private async Task LoadSuppliersAsync()
@@ -129,8 +147,8 @@ namespace StoreProERP.Forms
                 MessageBox.Show(ex.ToString());
             }
 
-            
-          
+
+
             FormStateHelper.SetNewMode(
                 btnSave,
                 null,
@@ -202,7 +220,13 @@ namespace StoreProERP.Forms
 
         private async void cmbProduct_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (_formMode == FormMode.View)
+                return;
+
             if (cmbProduct.SelectedValue is not int productId)
+                return;
+
+            if (productId <= 0)
                 return;
 
             var result = await _productService.GetByIdAsync(productId);
@@ -271,7 +295,7 @@ namespace StoreProERP.Forms
                 detail.Quantity * detail.PurchasePrice;
 
 
-            _details.Add(detail); 
+            _details.Add(detail);
             _bindingSource.ResetBindings(false);
 
 
@@ -439,12 +463,113 @@ namespace StoreProERP.Forms
             Close();
         }
 
-        private void dgvPurchaseDetails_DataError(
-    object sender,
-    DataGridViewDataErrorEventArgs e)
+        private void dgvPurchaseDetails_DataError(object sender, DataGridViewDataErrorEventArgs e)
         {
             MessageBox.Show(
                 $"Row={e.RowIndex}, Column={e.ColumnIndex}\n{e.Exception?.Message}");
+        }
+
+        private async Task LoadPurchaseDataAsync()
+        {
+            var result =
+                await _purchaseService.GetByIdAsync(_purchaseId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+
+                Close();
+
+                return;
+            }
+
+            var dto = result.Data!;
+
+            txtPurchaseNo.Text = dto.PurchaseNo;
+
+            dtpPurchaseDate.Value = dto.PurchaseDate;
+
+            txtInvoiceNo.Text = dto.InvoiceNo;
+
+            txtRemarks.Text = dto.Remarks;
+
+            ComboBoxHelper.SelectValue(
+                cmbSupplier,
+                dto.SupplierId);
+
+            _details.Clear();
+
+            _details.AddRange(dto.Details);
+
+            _bindingSource.ResetBindings(false);
+
+            CalculateGrandTotal();
+        }
+
+        private void SetViewMode()
+        {
+            txtPurchaseNo.ReadOnly = true;
+
+            txtInvoiceNo.ReadOnly = true;
+
+            txtRemarks.ReadOnly = true;
+
+            dtpPurchaseDate.Enabled = false;
+
+            cmbSupplier.Enabled = false;
+
+            cmbProduct.Enabled = false;
+
+            txtQuantity.ReadOnly = true;
+
+            txtPurchasePrice.ReadOnly = true;
+
+            btnAddItem.Enabled = false;
+
+            btnSave.Enabled = false;
+
+            dgvPurchaseDetails.ReadOnly = true;
+
+            dgvPurchaseDetails.Enabled = false;
+        }
+
+        private void SetAddMode()
+        {
+            txtPurchaseNo.ReadOnly = false;
+
+            txtInvoiceNo.ReadOnly = false;
+
+            txtRemarks.ReadOnly = false;
+
+            dtpPurchaseDate.Enabled = true;
+
+            cmbSupplier.Enabled = true;
+
+            cmbProduct.Enabled = true;
+
+            txtQuantity.ReadOnly = false;
+
+            txtPurchasePrice.ReadOnly = false;
+
+            btnAddItem.Enabled = true;
+
+            btnSave.Enabled = true;
+
+            dgvPurchaseDetails.ReadOnly = false;
+
+            dgvPurchaseDetails.Enabled = true;
+        }
+
+        public void InitializeForView(int purchaseId)
+        {
+            _purchaseId = purchaseId;
+
+            _formMode = FormMode.View;
+        }
+
+        private void txtRemarks_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

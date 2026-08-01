@@ -21,4 +21,5 @@ public interface IPurchaseService
     DateTime? fromDate,
     DateTime? toDate,
     bool includeCancelled);
+
 }

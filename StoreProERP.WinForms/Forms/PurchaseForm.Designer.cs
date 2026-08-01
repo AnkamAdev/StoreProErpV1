@@ -238,6 +238,7 @@
             txtRemarks.Name = "txtRemarks";
             txtRemarks.Size = new Size(555, 36);
             txtRemarks.TabIndex = 4;
+            txtRemarks.TextChanged += txtRemarks_TextChanged;
             // 
             // grpProductEntry
             // 

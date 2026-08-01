@@ -1,4 +1,5 @@
-﻿using StoreProERP.Helpers;
+﻿using Microsoft.Extensions.DependencyInjection;
+using StoreProERP.Helpers;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
 using System;
@@ -202,20 +203,28 @@ namespace StoreProERP.Forms
                         .HeaderText = "Cancelled";
         }
 
-        private async void dgvPurchases_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvPurchases_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
 
-            await OpenSelectedPurchaseAsync();
+             OpenSelectedPurchase();
         }
 
-        private async Task OpenSelectedPurchaseAsync()
+        private void OpenSelectedPurchase()
         {
-            await Task.CompletedTask;
+            if (SelectedPurchaseId == 0)
+                return;
 
-            MessageBoxHelper.ShowInformation(
-                "View Purchase will be implemented in the next phase.");
+            var form = Program.AppHost!
+                .Services
+                .GetRequiredService<PurchaseForm>();
+
+            form.InitializeForView(SelectedPurchaseId);
+
+            form.MdiParent = MdiParent;
+
+            form.Show();
         }
 
         private int SelectedPurchaseId
