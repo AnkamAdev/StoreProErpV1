@@ -47,4 +47,13 @@ public static class MessageBoxHelper
              MessageBoxButtons.OK,
              MessageBoxIcon.Information);
     }
+    public static DialogResult ShowQuestion(
+    string message)
+    {
+        return MessageBox.Show(
+            message,
+            "Confirmation",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+    }
 }

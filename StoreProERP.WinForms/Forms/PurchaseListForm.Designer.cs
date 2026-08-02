@@ -286,6 +286,8 @@
             dgvPurchases.CellContentClick += dgvPurchases_CellContentClick;
             dgvPurchases.CellDoubleClick += dgvPurchases_CellDoubleClick;
             dgvPurchases.DataBindingComplete += dgvPurchases_DataBindingComplete;
+            dgvPurchases.RowPrePaint += dgvPurchases_RowPrePaint;
+            dgvPurchases.SelectionChanged += dgvPurchases_SelectionChanged;
             // 
             // pnlFooterButtons
             // 

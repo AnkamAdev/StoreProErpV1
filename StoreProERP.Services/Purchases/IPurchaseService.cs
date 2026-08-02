@@ -22,4 +22,6 @@ public interface IPurchaseService
     DateTime? toDate,
     bool includeCancelled);
 
+    Task<ServiceResult> CancelPurchaseAsync(int purchaseId);
+
 }

@@ -68,12 +68,38 @@ namespace StoreProERP.Forms
 
         private void btnView_Click(object sender, EventArgs e)
         {
-
+            OpenSelectedPurchase();
         }
 
-        private void btnCancelPurchase_Click(object sender, EventArgs e)
+        private async void btnCancelPurchase_Click(
+    object sender,
+    EventArgs e)
         {
+            if (SelectedPurchaseId == 0)
+            {
+                MessageBoxHelper.ShowWarning(
+                    "Select a purchase.");
 
+                return;
+            }
+
+            if (MessageBoxHelper.ShowQuestion(
+                "Cancel this purchase?") != DialogResult.Yes)
+                return;
+
+            var result =
+                await _purchaseService.CancelPurchaseAsync(
+                    SelectedPurchaseId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
+
+            MessageBoxHelper.ShowSuccess(result.Message);
+
+            await LoadPurchasesAsync();
         }
 
         private void btnPrint_Click(object sender, EventArgs e)
@@ -237,6 +263,32 @@ namespace StoreProERP.Forms
                 return Convert.ToInt32(
                     dgvPurchases.CurrentRow.Cells[nameof(PurchaseDto.PurchaseId)]
                                 .Value);
+            }
+        }
+
+        private void dgvPurchases_SelectionChanged(    object sender,    EventArgs e)
+        {
+            if (dgvPurchases.CurrentRow == null)
+                return;
+
+            bool cancelled = Convert.ToBoolean(
+                dgvPurchases.CurrentRow.Cells[
+                    nameof(PurchaseDto.IsCancelled)].Value);
+
+            btnCancelPurchase.Enabled = !cancelled;
+        }
+
+        private void dgvPurchases_RowPrePaint(    object sender,    DataGridViewRowPrePaintEventArgs e)
+        {
+            bool cancelled = Convert.ToBoolean(
+                dgvPurchases.Rows[e.RowIndex]
+                    .Cells[nameof(PurchaseDto.IsCancelled)]
+                    .Value);
+
+            if (cancelled)
+            {
+                dgvPurchases.Rows[e.RowIndex]
+                    .DefaultCellStyle.ForeColor = Color.Gray;
             }
         }
     }
