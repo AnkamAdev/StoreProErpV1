@@ -8,16 +8,20 @@ namespace StoreProERP.Services.Categories;
 
 public class CategoryService : ICategoryService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public CategoryService(ApplicationDbContext context)
+    public CategoryService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<ServiceResult<List<CategoryDto>>> GetAllAsync()
     {
-        var categories = await _context.Categories
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var categories = await context.Categories
             .AsNoTracking()
             .OrderBy(c => c.CategoryName)
             .Select(c => new CategoryDto
@@ -34,7 +38,10 @@ public class CategoryService : ICategoryService
 
     public async Task<ServiceResult<CategoryDto>> GetByIdAsync(int id)
     {
-        var category = await _context.Categories
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var category = await context.Categories
             .AsNoTracking()
             .Where(c => c.CategoryId == id)
             .Select(c => new CategoryDto
@@ -56,9 +63,12 @@ public class CategoryService : ICategoryService
 
     public async Task<bool> ExistsAsync(string categoryName)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
         string name = categoryName.Trim().ToUpper();
 
-        return await _context.Categories
+        return await context.Categories
             .AnyAsync(c => c.CategoryName.ToUpper() == name);
     }
 
@@ -66,15 +76,21 @@ public class CategoryService : ICategoryService
     string categoryName,
     int excludeCategoryId)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
         string name = categoryName.Trim().ToUpper();
 
-        return await _context.Categories
+        return await context.Categories
             .AnyAsync(c =>
                 c.CategoryId != excludeCategoryId &&
                 c.CategoryName.ToUpper() == name);
     }
     public async Task<ServiceResult> AddAsync(CategoryDto dto)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
         dto.CategoryName = dto.CategoryName.Trim();
         dto.Description = dto.Description?.Trim();
 
@@ -91,18 +107,21 @@ public class CategoryService : ICategoryService
             CreatedDate = DateTime.Now
         };
 
-        _context.Categories.Add(entity);
+        context.Categories.Add(entity);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Category added successfully.");
     }
 
     public async Task<ServiceResult> UpdateAsync(CategoryDto dto)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
         dto.CategoryName = dto.CategoryName.Trim();
         dto.Description = dto.Description?.Trim();
-        var entity = await _context.Categories
+        var entity = await context.Categories
             .FindAsync(dto.CategoryId);
 
         if (await ExistsAsync(dto.CategoryName, dto.CategoryId))
@@ -111,7 +130,7 @@ public class CategoryService : ICategoryService
                 "Another category with the same name already exists.");
         }
 
-        bool duplicateExists = await _context.Categories.AnyAsync(c =>
+        bool duplicateExists = await context.Categories.AnyAsync(c =>
             c.CategoryId != dto.CategoryId &&
             c.CategoryName == dto.CategoryName.Trim());
 
@@ -125,14 +144,17 @@ public class CategoryService : ICategoryService
         entity.IsActive = dto.IsActive;
         entity.ModifiedDate = DateTime.Now;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Category updated successfully.");
     }
 
     public async Task<ServiceResult> DeleteAsync(int id)
     {
-        var entity = await _context.Categories.FindAsync(id);
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var entity = await context.Categories.FindAsync(id);
 
         if (entity == null)
         {
@@ -142,16 +164,19 @@ public class CategoryService : ICategoryService
         // Future enhancement:
         // Check if products exist before allowing deletion.
 
-        _context.Categories.Remove(entity);
+        context.Categories.Remove(entity);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Category deleted successfully.");
     }
 
     public async Task<List<LookupDto>> GetLookupAsync()
     {
-        return await _context.Categories
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        return await context.Categories
             .AsNoTracking()
             .Where(c => c.IsActive)
             .OrderBy(c => c.CategoryName)
@@ -165,7 +190,10 @@ public class CategoryService : ICategoryService
 
     public async Task<ServiceResult> DeactivateAsync(int categoryId)
     {
-        var category = await _context.Categories
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var category = await context.Categories
             .FindAsync(categoryId);
 
         if (category == null)
@@ -181,7 +209,7 @@ public class CategoryService : ICategoryService
         category.IsActive = false;
         category.ModifiedDate = DateTime.Now;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Category deactivated successfully.");
     }

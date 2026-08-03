@@ -14,16 +14,18 @@ namespace StoreProERP.Services.Customers;
 
 public class CustomerService : ICustomerService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public CustomerService(ApplicationDbContext context)
+    public CustomerService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<bool> ExistsCodeAsync(string customerCode)
     {
-        return await _context.Customers
+        await using var context = await CreateContextAsync();
+        return await context.Customers
             .AnyAsync(c => c.CustomerCode == customerCode);
     }
 
@@ -31,7 +33,8 @@ public class CustomerService : ICustomerService
         string customerCode,
         int excludeCustomerId)
     {
-        return await _context.Customers
+        await using var context = await CreateContextAsync();
+        return await context.Customers
             .AnyAsync(c =>
                 c.CustomerCode == customerCode &&
                 c.CustomerId != excludeCustomerId);
@@ -41,9 +44,10 @@ public class CustomerService : ICustomerService
 
     private async Task<string> GenerateCustomerCodeAsync()
     {
+        await using var context = await CreateContextAsync();
         const string prefix = "CUS";
 
-        var lastCode = await _context.Customers
+        var lastCode = await context.Customers
             .AsNoTracking()
             .Where(c => c.CustomerCode.StartsWith(prefix))
             .OrderByDescending(c => c.CustomerCode)
@@ -68,7 +72,8 @@ public class CustomerService : ICustomerService
 
     public async Task<List<LookupDto>> GetLookupAsync()
     {
-        return await _context.Customers
+        await using var context = await CreateContextAsync();
+        return await context.Customers
             .AsNoTracking()
             .Where(c => c.IsActive)
             .OrderBy(c => c.CustomerName)
@@ -82,7 +87,8 @@ public class CustomerService : ICustomerService
 
     public async Task<ServiceResult<List<CustomerDto>>> GetAllAsync()
     {
-        var customers = await _context.Customers
+        await using var context = await CreateContextAsync();
+        var customers = await context.Customers
             .AsNoTracking()
             .OrderBy(c => c.CustomerName)
             .Select(c => new CustomerDto
@@ -112,7 +118,8 @@ public class CustomerService : ICustomerService
 
     public async Task<ServiceResult<CustomerDto>> GetByIdAsync(int customerId)
     {
-        var customer = await _context.Customers
+        await using var context = await CreateContextAsync();
+        var customer = await context.Customers
             .AsNoTracking()
             .Where(c => c.CustomerId == customerId)
             .Select(c => new CustomerDto
@@ -147,6 +154,8 @@ public class CustomerService : ICustomerService
     {
         try
         {
+            await using var context = await CreateContextAsync(); 
+
             if (await ExistsCodeAsync(dto.CustomerCode))
                 return ServiceResult.Fail("Customer code already exists.");
 
@@ -171,9 +180,9 @@ public class CustomerService : ICustomerService
                 CreatedDate = DateTime.Now
             };
 
-            _context.Customers.Add(customer);
+            context.Customers.Add(customer);
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             return ServiceResult.Ok("Customer saved successfully.");
         }
@@ -185,7 +194,8 @@ public class CustomerService : ICustomerService
 
     public async Task<ServiceResult> UpdateAsync(CustomerDto dto)
     {
-        var customer = await _context.Customers
+        await using var context = await CreateContextAsync();
+        var customer = await context.Customers
             .FirstOrDefaultAsync(c => c.CustomerId == dto.CustomerId);
 
         if (customer == null)
@@ -211,14 +221,16 @@ public class CustomerService : ICustomerService
         customer.IsActive = dto.IsActive;
         customer.ModifiedDate = DateTime.Now;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Customer updated successfully.");
     }
 
     public async Task<ServiceResult> DeactivateAsync(int customerId)
     {
-        var customer = await _context.Customers
+
+        await using var context = await CreateContextAsync();
+        var customer = await context.Customers
             .FirstOrDefaultAsync(c => c.CustomerId == customerId);
 
         if (customer == null)
@@ -230,14 +242,15 @@ public class CustomerService : ICustomerService
         customer.IsActive = false;
         customer.ModifiedDate = DateTime.Now;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Customer deactivated successfully.");
     }
 
     public async Task<ServiceResult<List<CustomerDto>>> GetActiveAsync()
     {
-        var customers = await _context.Customers
+        await using var context = await CreateContextAsync();
+        var customers = await context.Customers
             .Where(c => c.IsActive)
             .OrderBy(c => c.CustomerName)
             .Select(c => new CustomerDto
@@ -263,5 +276,10 @@ public class CustomerService : ICustomerService
             .ToListAsync();
 
         return ServiceResult<List<CustomerDto>>.Ok(customers);
+    }
+
+    private Task<ApplicationDbContext> CreateContextAsync()
+    {
+        return _contextFactory.CreateDbContextAsync();
     }
 }

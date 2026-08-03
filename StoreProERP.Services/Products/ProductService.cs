@@ -8,16 +8,19 @@ namespace StoreProERP.Services.Products;
 
 public class ProductService : IProductService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public ProductService(ApplicationDbContext context)
+    public ProductService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<ServiceResult<List<ProductDto>>> GetAllAsync()
     {
-        var products = await _context.Products
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+        var products = await context.Products
             .Include(x => x.Category)
             .Include(x => x.Brand)
             .Include(x => x.Unit)
@@ -62,7 +65,9 @@ public class ProductService : IProductService
     }
     public async Task<ServiceResult<ProductDto>> GetByIdAsync(int productId)
     {
-        var product = await _context.Products
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+        var product = await context.Products
             .Include(x => x.Category)
             .Include(x => x.Brand)
             .Include(x => x.Unit)
@@ -114,6 +119,8 @@ public class ProductService : IProductService
     }
     public async Task<ServiceResult> AddAsync(ProductDto dto)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
         var validation = await ValidateProductAsync(dto);
 
         if (!validation.Success)
@@ -150,21 +157,23 @@ public class ProductService : IProductService
             IsActive = dto.IsActive
         };
 
-        _context.Products.Add(product);
+        context.Products.Add(product);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Product saved successfully.");
     }
 
     public async Task<ServiceResult> UpdateAsync(ProductDto dto)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
         var validation = await ValidateProductAsync(dto);
 
         if (!validation.Success)
             return validation;
 
-        var product = await _context.Products
+        var product = await context.Products
             .FirstOrDefaultAsync(x => x.ProductId == dto.ProductId);
 
         if (product == null)
@@ -194,7 +203,7 @@ public class ProductService : IProductService
 
         // OpeningStock and CurrentStock intentionally not updated here.
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Product updated successfully.");
     }
@@ -206,17 +215,21 @@ public class ProductService : IProductService
 
     public async Task<bool> ExistsCodeAsync(string productCode)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
         string code = productCode.Trim().ToUpper();
 
-        return await _context.Products
+        return await context.Products
             .AnyAsync(p => p.ProductCode.ToUpper() == code);
     }
 
     public async Task<bool> ExistsCodeAsync(string productCode, int excludeProductId)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
         string code = productCode.Trim().ToUpper();
 
-        return await _context.Products
+        return await context.Products
             .AnyAsync(p =>
                 p.ProductId != excludeProductId &&
                 p.ProductCode.ToUpper() == code);
@@ -224,7 +237,10 @@ public class ProductService : IProductService
 
     public async Task<List<LookupDto>> GetLookupAsync()
     {
-        return await _context.Products
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        return await context.Products
             .AsNoTracking()
             .Where(p => p.IsActive)
             .OrderBy(p => p.ProductName)
@@ -238,9 +254,11 @@ public class ProductService : IProductService
 
     public async Task<string> GenerateProductCodeAsync()
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
         const string prefix = "PRD";
 
-        var lastCode = await _context.Products
+        var lastCode = await context.Products
             .AsNoTracking()
             .Where(p => p.ProductCode.StartsWith(prefix))
             .OrderByDescending(p => p.ProductCode)
@@ -264,7 +282,10 @@ public class ProductService : IProductService
     }
     public async Task<ServiceResult> DeactivateAsync(int productId)
     {
-        var product = await _context.Products
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var product = await context.Products
             .FirstOrDefaultAsync(x => x.ProductId == productId);
 
         if (product == null)
@@ -272,13 +293,16 @@ public class ProductService : IProductService
 
         product.IsActive = false;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Product deactivated successfully.");
     }
 
     private async Task<ServiceResult> ValidateProductAsync(ProductDto dto)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
         if (string.IsNullOrWhiteSpace(dto.ProductName))
             return ServiceResult.Fail("Product Name is required.");
 
@@ -303,7 +327,7 @@ public class ProductService : IProductService
         if (dto.ReorderLevel < 0)
             return ServiceResult.Fail("Reorder Level cannot be negative.");
 
-        bool exists = await _context.Products.AnyAsync(x =>
+        bool exists = await context.Products.AnyAsync(x =>
             x.ProductName == dto.ProductName &&
             x.ProductId != dto.ProductId);
 
@@ -315,7 +339,9 @@ public class ProductService : IProductService
 
     public async Task<ServiceResult<List<ProductDto>>> GetActiveAsync()
     {
-        var products = await _context.Products
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+        var products = await context.Products
             .Include(x => x.Category)
             .Include(x => x.Brand)
             .Include(x => x.Unit)

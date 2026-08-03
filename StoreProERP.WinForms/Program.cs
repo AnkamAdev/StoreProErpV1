@@ -33,7 +33,7 @@ internal static class Program
                 var connectionString =
                     context.Configuration.GetConnectionString("DefaultConnection");
 
-                services.AddDbContext<ApplicationDbContext>(options =>
+                services.AddDbContextFactory<ApplicationDbContext>(options =>
                     options.UseSqlServer(connectionString));
 
                 services.AddStoreProServices();

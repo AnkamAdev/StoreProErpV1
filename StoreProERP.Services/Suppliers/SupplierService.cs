@@ -9,16 +9,20 @@ namespace StoreProERP.Services.Implementations;
 
 public class SupplierService : ISupplierService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public SupplierService(ApplicationDbContext context)
+    public SupplierService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<ServiceResult<string>> GenerateSupplierCodeAsync()
     {
-        var lastCode = await _context.Suppliers
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var lastCode = await context.Suppliers
             .OrderByDescending(x => x.SupplierId)
             .Select(x => x.SupplierCode)
             .FirstOrDefaultAsync();
@@ -39,7 +43,11 @@ public class SupplierService : ISupplierService
 
     public async Task<ServiceResult<List<SupplierDto>>> GetAllAsync()
     {
-        var suppliers = await _context.Suppliers
+
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var suppliers = await context.Suppliers
             .OrderBy(x => x.SupplierName)
             .Select(x => new SupplierDto
             {
@@ -72,7 +80,11 @@ public class SupplierService : ISupplierService
 
     public async Task<ServiceResult<SupplierDto>> GetByIdAsync(int supplierId)
     {
-        var supplier = await _context.Suppliers
+
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var supplier = await context.Suppliers
             .Where(x => x.SupplierId == supplierId)
             .Select(x => new SupplierDto
             {
@@ -108,7 +120,10 @@ public class SupplierService : ISupplierService
 
     public async Task<ServiceResult> AddAsync(SupplierDto dto)
     {
-        bool exists = await _context.Suppliers
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        bool exists = await context.Suppliers
             .AnyAsync(x => x.SupplierCode == dto.SupplierCode);
 
         if (exists)
@@ -138,16 +153,19 @@ public class SupplierService : ISupplierService
             IsActive = dto.IsActive
         };
 
-        _context.Suppliers.Add(supplier);
+        context.Suppliers.Add(supplier);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Supplier saved successfully.");
     }
 
     public async Task<ServiceResult> UpdateAsync(SupplierDto dto)
     {
-        var supplier = await _context.Suppliers
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var supplier = await context.Suppliers
             .FirstOrDefaultAsync(x => x.SupplierId == dto.SupplierId);
 
         if (supplier == null)
@@ -173,14 +191,17 @@ public class SupplierService : ISupplierService
         supplier.ImagePath = dto.ImagePath;
         supplier.IsActive = dto.IsActive;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Supplier updated successfully.");
     }
 
     public async Task<ServiceResult> DeactivateAsync(int supplierId)
     {
-        var supplier = await _context.Suppliers
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var supplier = await context.Suppliers
             .FirstOrDefaultAsync(x => x.SupplierId == supplierId);
 
         if (supplier == null)
@@ -188,14 +209,17 @@ public class SupplierService : ISupplierService
 
         supplier.IsActive = false;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Supplier deactivated successfully.");
     }
 
     public async Task<ServiceResult<List<SupplierDto>>> GetActiveAsync()
     {
-        var suppliers = await _context.Suppliers
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var suppliers = await context.Suppliers
             .Where(x => x.IsActive)
             .OrderBy(x => x.SupplierName)
             .Select(x => new SupplierDto

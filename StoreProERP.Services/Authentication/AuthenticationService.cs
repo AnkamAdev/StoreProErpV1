@@ -8,16 +8,20 @@ namespace StoreProERP.Services.Authentication;
 
 public class AuthenticationService : IAuthenticationService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public AuthenticationService(ApplicationDbContext context)
+    public AuthenticationService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<LoginResult> LoginAsync(string userName, string password)
     {
-        var user = await _context.Users
+        await using var context =
+        await _contextFactory.CreateDbContextAsync();
+
+        var user = await context.Users
             .FirstOrDefaultAsync(x => x.UserName == userName && x.IsActive);
 
         if (user == null)
@@ -43,7 +47,7 @@ public class AuthenticationService : IAuthenticationService
 
         user.LastLoginDate = DateTime.Now;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return new LoginResult
         {

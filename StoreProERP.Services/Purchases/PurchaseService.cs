@@ -9,15 +9,17 @@ namespace StoreProERP.Services.Purchases;
 
 public class PurchaseService : IPurchaseService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public PurchaseService(ApplicationDbContext context)
+    public PurchaseService(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<ServiceResult> AddAsync(PurchaseDto dto)
     {
+        await using var context =  await _contextFactory.CreateDbContextAsync();
+
         if (dto.Details == null || dto.Details.Count == 0)
             return ServiceResult.Fail("Please add at least one product.");
 
@@ -25,7 +27,7 @@ public class PurchaseService : IPurchaseService
             return ServiceResult.Fail("Please select a supplier.");
 
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync();
 
         try
         {
@@ -40,9 +42,9 @@ public class PurchaseService : IPurchaseService
                 IsCancelled = false
             };
 
-            _context.Purchases.Add(purchase);
+            context.Purchases.Add(purchase);
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             foreach (var item in dto.Details)
             {
@@ -59,9 +61,9 @@ public class PurchaseService : IPurchaseService
                     LineTotal = item.LineTotal
                 };
 
-                _context.PurchaseDetails.Add(detail);
+                context.PurchaseDetails.Add(detail);
 
-                var product = await _context.Products
+                var product = await context.Products
                             .FirstOrDefaultAsync(x =>
                                 x.ProductId == item.ProductId);
 
@@ -71,7 +73,7 @@ public class PurchaseService : IPurchaseService
 
                 product.CurrentStock += item.Quantity;
             }
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
@@ -90,12 +92,13 @@ public class PurchaseService : IPurchaseService
 
     public async Task<ServiceResult> CancelAsync(int purchaseId)
     {
+        await using var context = await _contextFactory.CreateDbContextAsync();
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync();
 
         try
         {
-            var purchase = await _context.Purchases
+            var purchase = await context.Purchases
                 .Include(p => p.PurchaseDetails)
                 .FirstOrDefaultAsync(x =>
                     x.PurchaseId == purchaseId);
@@ -109,7 +112,7 @@ public class PurchaseService : IPurchaseService
 
             foreach (var item in purchase.PurchaseDetails)
             {
-                var product = await _context.Products
+                var product = await context.Products
                     .FirstAsync(x =>
                         x.ProductId == item.ProductId);
 
@@ -117,7 +120,7 @@ public class PurchaseService : IPurchaseService
             }
             purchase.IsCancelled = true;
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
@@ -136,7 +139,8 @@ public class PurchaseService : IPurchaseService
     // Methods go here...
     public async Task<ServiceResult<string>> GeneratePurchaseNumberAsync()
     {
-        int count = await _context.Purchases.CountAsync();
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        int count = await context.Purchases.CountAsync();
 
         string number = $"PUR{(count + 1):000000}";
 
@@ -145,7 +149,8 @@ public class PurchaseService : IPurchaseService
 
     public async Task<ServiceResult<List<PurchaseDto>>> GetAllAsync()
     {
-        var purchases = await _context.Purchases
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        var purchases = await context.Purchases
             .Include(p => p.Supplier)
             .OrderByDescending(p => p.PurchaseDate)
             .Select(p => new PurchaseDto
@@ -177,7 +182,8 @@ public class PurchaseService : IPurchaseService
     {
         try
         {
-            var purchase = await _context.Purchases
+            await using var context = await _contextFactory.CreateDbContextAsync();
+            var purchase = await context.Purchases
                 .Include(x => x.Supplier)
                 .Include(x => x.PurchaseDetails)
                     .ThenInclude(d => d.Product)
@@ -241,7 +247,8 @@ public class PurchaseService : IPurchaseService
     {
         try
         {
-            IQueryable<Purchase> query = _context.Purchases
+            await using var context = await _contextFactory.CreateDbContextAsync();
+            IQueryable<Purchase> query = context.Purchases
                 .Include(x => x.Supplier);
 
             if (!includeCancelled)
@@ -309,12 +316,13 @@ public class PurchaseService : IPurchaseService
 
     public async Task<ServiceResult> CancelPurchaseAsync(int purchaseId)
     {
+        await using var context = await _contextFactory.CreateDbContextAsync();
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync();
 
         try
         {
-            var purchase = await _context.Purchases
+            var purchase = await context.Purchases
                 .Include(x => x.PurchaseDetails)
                 .FirstOrDefaultAsync(x =>
                     x.PurchaseId == purchaseId);
@@ -331,7 +339,7 @@ public class PurchaseService : IPurchaseService
                 .Distinct()
                 .ToList();
 
-            var products = await _context.Products
+            var products = await context.Products
                 .Where(x => productIds.Contains(x.ProductId))
                 .ToDictionaryAsync(x => x.ProductId);
 
@@ -367,7 +375,7 @@ public class PurchaseService : IPurchaseService
 
             purchase.IsCancelled = true;
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 

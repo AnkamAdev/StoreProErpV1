@@ -9,16 +9,20 @@ namespace StoreProERP.Services.Implementations;
 
 public class BrandService : IBrandService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public BrandService(ApplicationDbContext context)
+    public BrandService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<ServiceResult<string>> GenerateBrandCodeAsync()
     {
-        var lastCode = await _context.Brands
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var lastCode = await context.Brands
             .OrderByDescending(x => x.BrandId)
             .Select(x => x.BrandCode)
             .FirstOrDefaultAsync();
@@ -37,7 +41,10 @@ public class BrandService : IBrandService
 
     public async Task<ServiceResult<List<BrandDto>>> GetAllAsync()
     {
-        var brands = await _context.Brands
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var brands = await context.Brands
             .OrderBy(x => x.BrandName)
             .Select(x => new BrandDto
             {
@@ -54,7 +61,10 @@ public class BrandService : IBrandService
 
     public async Task<ServiceResult<BrandDto>> GetByIdAsync(int brandId)
     {
-        var brand = await _context.Brands
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var brand = await context.Brands
             .Where(x => x.BrandId == brandId)
             .Select(x => new BrandDto
             {
@@ -74,13 +84,16 @@ public class BrandService : IBrandService
 
     public async Task<ServiceResult> AddAsync(BrandDto dto)
     {
-        bool codeExists = await _context.Brands
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        bool codeExists = await context.Brands
             .AnyAsync(x => x.BrandCode == dto.BrandCode);
 
         if (codeExists)
             return ServiceResult.Fail("Brand Code already exists.");
 
-        bool nameExists = await _context.Brands
+        bool nameExists = await context.Brands
             .AnyAsync(x => x.BrandName == dto.BrandName);
 
         if (nameExists)
@@ -94,22 +107,25 @@ public class BrandService : IBrandService
             IsActive = dto.IsActive
         };
 
-        _context.Brands.Add(brand);
+        context.Brands.Add(brand);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Brand saved successfully.");
     }
 
     public async Task<ServiceResult> UpdateAsync(BrandDto dto)
     {
-        var brand = await _context.Brands
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var brand = await context.Brands
             .FirstOrDefaultAsync(x => x.BrandId == dto.BrandId);
 
         if (brand == null)
             return ServiceResult.Fail("Brand not found.");
 
-        bool nameExists = await _context.Brands
+        bool nameExists = await context.Brands
             .AnyAsync(x => x.BrandId != dto.BrandId &&
                            x.BrandName == dto.BrandName);
 
@@ -120,14 +136,17 @@ public class BrandService : IBrandService
         brand.Description = dto.Description;
         brand.IsActive = dto.IsActive;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Brand updated successfully.");
     }
 
     public async Task<ServiceResult> DeactivateAsync(int brandId)
     {
-        var brand = await _context.Brands
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var brand = await context.Brands
             .FirstOrDefaultAsync(x => x.BrandId == brandId);
 
         if (brand == null)
@@ -135,7 +154,7 @@ public class BrandService : IBrandService
 
         brand.IsActive = false;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Brand deactivated successfully.");
     }

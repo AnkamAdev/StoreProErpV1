@@ -14,16 +14,20 @@ namespace StoreProERP.Services.Implementations;
 
 public class UnitService : IUnitService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public UnitService(ApplicationDbContext context)
+    public UnitService(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<ServiceResult<string>> GenerateUnitCodeAsync()
     {
-        var lastCode = await _context.Units
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var lastCode = await context.Units
             .OrderByDescending(x => x.UnitId)
             .Select(x => x.UnitCode)
             .FirstOrDefaultAsync();
@@ -42,7 +46,10 @@ public class UnitService : IUnitService
 
     public async Task<ServiceResult<List<UnitDto>>> GetAllAsync()
     {
-        var units = await _context.Units
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var units = await context.Units
             .OrderBy(x => x.UnitName)
             .Select(x => new UnitDto
             {
@@ -61,7 +68,10 @@ public class UnitService : IUnitService
 
     public async Task<ServiceResult<UnitDto>> GetByIdAsync(int unitId)
     {
-        var unit = await _context.Units
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var unit = await context.Units
             .Where(x => x.UnitId == unitId)
             .Select(x => new UnitDto
             {
@@ -83,7 +93,10 @@ public class UnitService : IUnitService
 
     public async Task<ServiceResult> AddAsync(UnitDto dto)
     {
-        bool exists = await _context.Units
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        bool exists = await context.Units
             .AnyAsync(x => x.UnitCode == dto.UnitCode);
 
         if (exists)
@@ -99,15 +112,18 @@ public class UnitService : IUnitService
             IsActive = dto.IsActive
         };
 
-        _context.Units.Add(unit);
+        context.Units.Add(unit);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Unit saved successfully.");
     }
     public async Task<ServiceResult> UpdateAsync(UnitDto dto)
     {
-        var unit = await _context.Units
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var unit = await context.Units
             .FirstOrDefaultAsync(x => x.UnitId == dto.UnitId);
 
         if (unit == null)
@@ -119,14 +135,17 @@ public class UnitService : IUnitService
         unit.DecimalPlaces = dto.DecimalPlaces;
         unit.IsActive = dto.IsActive;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Unit updated successfully.");
     }
 
     public async Task<ServiceResult> DeactivateAsync(int unitId)
     {
-        var unit = await _context.Units
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var unit = await context.Units
             .FirstOrDefaultAsync(x => x.UnitId == unitId);
 
         if (unit == null)
@@ -134,7 +153,7 @@ public class UnitService : IUnitService
 
         unit.IsActive = false;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return ServiceResult.Ok("Unit deactivated successfully.");
     }

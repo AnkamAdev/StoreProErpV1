@@ -4,11 +4,11 @@ using StoreProERP.Services.Common;
 
 public class SaleService : ISaleService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public SaleService(ApplicationDbContext context)
+    public SaleService(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
     // for future update , if we want to generate sale number with date prefix
     //public async Task<ServiceResult<string>> GenerateSaleNumberAsync()
@@ -32,7 +32,9 @@ public class SaleService : ISaleService
 
     public async Task<ServiceResult<string>> GenerateSaleNumberAsync()
     {
-        int count = await _context.Sales.CountAsync();
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
+        int count = await context.Sales.CountAsync();
 
         string number = $"SAL{(count + 1):000000}";
 
@@ -41,6 +43,9 @@ public class SaleService : ISaleService
 
     public async Task<ServiceResult> AddAsync(SaleDto dto)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
         if (dto.Details == null || dto.Details.Count == 0)
             return ServiceResult.Fail(
                 "Please add at least one product.");
@@ -50,7 +55,7 @@ public class SaleService : ISaleService
                 "Please select a customer.");
 
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync();
 
         try
         {
@@ -65,16 +70,16 @@ public class SaleService : ISaleService
                 IsCancelled = false
             };
 
-            _context.Sales.Add(sale);
+            context.Sales.Add(sale);
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             var productIds = dto.Details
                 .Select(x => x.ProductId)
                 .Distinct()
                 .ToList();
 
-            var products = await _context.Products
+            var products = await context.Products
                 .Where(x => productIds.Contains(x.ProductId))
                 .ToDictionaryAsync(x => x.ProductId);
 
@@ -108,12 +113,12 @@ public class SaleService : ISaleService
                     LineTotal = item.LineTotal
                 };
 
-                _context.SaleDetails.Add(detail);
+                context.SaleDetails.Add(detail);
 
                 product.CurrentStock -= item.Quantity;
             }
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
@@ -129,7 +134,10 @@ public class SaleService : ISaleService
     }
     public async Task<ServiceResult<List<SaleDto>>> GetAllAsync()
     {
-        var sales = await _context.Sales
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+        var sales = await context.Sales
             .Include(x => x.Customer)
             .OrderByDescending(x => x.SaleDate)
             .Select(x => new SaleDto
@@ -153,7 +161,9 @@ public class SaleService : ISaleService
     {
         try
         {
-            var sale = await _context.Sales
+            await using var context =    await _contextFactory.CreateDbContextAsync();
+
+            var sale = await context.Sales
                 .Include(x => x.Customer)
                 .Include(x => x.Details)
                     .ThenInclude(d => d.Product)
@@ -214,7 +224,10 @@ public class SaleService : ISaleService
     {
         try
         {
-            IQueryable<Sale> query = _context.Sales
+            await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+            IQueryable<Sale> query = context.Sales
                 .Include(x => x.Customer);
 
             if (!search.IncludeCancelled)
@@ -281,12 +294,14 @@ public class SaleService : ISaleService
 
     public async Task<ServiceResult> CancelSaleAsync(int saleId)
     {
+        await using var context =
+    await _contextFactory.CreateDbContextAsync();
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync();
 
         try
         {
-            var sale = await _context.Sales
+            var sale = await context.Sales
                 .Include(x => x.Details)
                 .FirstOrDefaultAsync(x =>
                     x.SaleId == saleId);
@@ -303,7 +318,7 @@ public class SaleService : ISaleService
                 .Distinct()
                 .ToList();
 
-            var products = await _context.Products
+            var products = await context.Products
                 .Where(x => productIds.Contains(x.ProductId))
                 .ToDictionaryAsync(x => x.ProductId);
 
@@ -323,7 +338,7 @@ public class SaleService : ISaleService
 
             sale.IsCancelled = true;
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
