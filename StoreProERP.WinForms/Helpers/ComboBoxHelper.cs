@@ -111,4 +111,24 @@ public static class ComboBoxHelper
     {
         comboBox.SelectedValue = value;
     }
+
+    public static void BindWithAll<T>(
+    ComboBox comboBox,
+    List<T> data,
+    string displayMember,
+    string valueMember,
+    T allItem)
+    {
+        Configure(comboBox, displayMember, valueMember);
+
+        List<T> items = new();
+
+        items.Add(allItem);
+
+        items.AddRange(data);
+
+        comboBox.DataSource = null;
+
+        comboBox.DataSource = items;
+    }
 }

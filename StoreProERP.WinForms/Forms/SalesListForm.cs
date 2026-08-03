@@ -1,4 +1,8 @@
-﻿using System;
+﻿using Microsoft.Extensions.DependencyInjection;
+using StoreProERP.Helpers;
+using StoreProERP.Services.Customers;
+using StoreProERP.Services.DTOs;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,9 +16,262 @@ namespace StoreProERP.Forms
 {
     public partial class SalesListForm : Form
     {
-        public SalesListForm()
+        private readonly ISaleService _saleService;
+
+        private readonly ICustomerService _customerService;
+
+        private readonly BindingSource _bindingSource = new();
+
+        private List<SaleDto> _sales = new();
+
+        public SalesListForm(
+     ISaleService saleService,
+     ICustomerService customerService)
         {
             InitializeComponent();
+
+            _saleService = saleService;
+
+            _customerService = customerService;
+        }
+
+        private async void SalesListForm_Load(
+    object sender,
+    EventArgs e)
+        {
+            dgvSales.DataSource = _bindingSource;
+
+            await LoadCustomersAsync();
+
+            await LoadSalesAsync();
+        }
+
+        private async Task LoadCustomersAsync()
+        {
+            var result =
+                await _customerService.GetActiveAsync();
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+
+                return;
+            }
+
+            ComboBoxHelper.Bind(
+                cmbCustomerSearch,
+                result.Data!,
+                nameof(CustomerDto.CustomerName),
+                nameof(CustomerDto.CustomerId));
+        }
+
+        private async Task LoadSalesAsync()
+        {
+            var result =
+                await _saleService.GetAllAsync();
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+
+                return;
+            }
+
+            _sales = result.Data!;
+
+            _bindingSource.DataSource = _sales;
+
+            ConfigureGrid();
+
+            UpdateRecordCount();
+        }
+
+        private void UpdateRecordCount()
+        {
+            lblRecordCount.Text =
+                $"Records : {_sales.Count}";
+        }
+
+        private void ConfigureGrid()
+        {
+            DataGridViewHelper.ApplyStandardSettings(dgvSales);
+
+            if (dgvSales.Columns.Count == 0)
+                return;
+
+            dgvSales.Columns[nameof(SaleDto.SaleId)]
+                .Visible = false;
+
+            dgvSales.Columns[nameof(SaleDto.CustomerId)]
+                .Visible = false;
+
+            dgvSales.Columns[nameof(SaleDto.SaleNo)]
+                .HeaderText = "Sale No";
+
+            dgvSales.Columns[nameof(SaleDto.SaleDate)]
+                .HeaderText = "Date";
+
+            dgvSales.Columns[nameof(SaleDto.CustomerName)]
+                .HeaderText = "Customer";
+
+            dgvSales.Columns[nameof(SaleDto.InvoiceNo)]
+                .HeaderText = "Invoice No";
+
+            dgvSales.Columns[nameof(SaleDto.TotalAmount)]
+                .HeaderText = "Total";
+
+            dgvSales.Columns[nameof(SaleDto.IsCancelled)]
+                .HeaderText = "Cancelled";
+        }
+
+        private async Task ApplySearch()
+        {
+            SaleSearchDto search = new()
+            {
+                SaleNo = txtSaleNoSearch.Text.Trim(),
+
+                CustomerId =
+                     (cmbCustomerSearch.SelectedValue is int id)
+                            ? id
+                            : null,
+
+                FromDate = dtpFromDate.Value,
+
+                ToDate = dtpToDate.Value,
+
+                IncludeCancelled =
+                    chkIncludeCancelled.Checked
+            };
+
+            var result =
+                await _saleService.SearchAsync(search);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+
+                return;
+            }
+
+            _sales = result.Data!;
+
+            _bindingSource.DataSource = _sales;
+
+            ConfigureGrid();
+
+            UpdateRecordCount();
+        }
+
+        private async void btnSearch_Click(
+    object sender,
+    EventArgs e)
+        {
+            await ApplySearch();
+        }
+
+        private async void btnRefresh_Click(
+    object sender,
+    EventArgs e)
+        {
+            txtSaleNoSearch.Clear();
+
+            ComboBoxHelper.SelectFirst(cmbCustomerSearch);
+
+            dtpFromDate.Value = DateTime.Today.AddMonths(-1);
+
+            dtpToDate.Value = DateTime.Today;
+
+            chkIncludeCancelled.Checked = false;
+
+            await LoadSalesAsync();
+        }
+
+        private int SelectedSaleId
+        {
+            get
+            {
+                if (dgvSales.CurrentRow == null)
+                    return 0;
+
+                return Convert.ToInt32(
+                    dgvSales.CurrentRow.Cells[
+                        nameof(SaleDto.SaleId)].Value);
+            }
+        }
+
+        private void OpenSelectedSale()
+        {
+            if (SelectedSaleId == 0)
+                return;
+
+            var form = Program.AppHost!
+                .Services
+                .GetRequiredService<SalesForm>();
+
+            form.InitializeForView(SelectedSaleId);
+
+            form.MdiParent = MdiParent;
+
+            form.Show();
+        }
+
+        private void btnView_Click(
+            object sender,
+            EventArgs e)
+        {
+            OpenSelectedSale();
+        }
+
+        private void dgvSales_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            OpenSelectedSale();
+        }
+
+        private async void btnCancelSale_Click(
+    object sender,
+    EventArgs e)
+        {
+            if (SelectedSaleId == 0)
+                return;
+
+            if (MessageBoxHelper.ShowQuestion(
+                "Cancel this sale?") != DialogResult.Yes)
+                return;
+
+            var result =
+                await _saleService.CancelSaleAsync(
+                    SelectedSaleId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(
+                    result.Message);
+
+                return;
+            }
+
+            MessageBoxHelper.ShowSuccess(
+                result.Message);
+
+            await LoadSalesAsync();
+        }
+
+        private void btnPrint_Click(
+    object sender,
+    EventArgs e)
+        {
+            MessageBoxHelper.ShowInformation(
+                "Printing will be available in Version 1.1");
+        }
+
+        private void btnClose_Click(
+    object sender,
+    EventArgs e)
+        {
+            Close();
         }
     }
 }

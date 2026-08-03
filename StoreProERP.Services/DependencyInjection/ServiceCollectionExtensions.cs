@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUnitService, UnitService>();
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IPurchaseService, PurchaseService>();
+        services.AddScoped<ISaleService, SaleService>();
 
         return services;
     }

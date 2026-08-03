@@ -33,6 +33,7 @@
             pnlTopHeader = new Panel();
             lblHeaderTitle = new Label();
             pnlMainContainer = new Panel();
+            lblGrandTotalText = new Label();
             lblSaleNo = new Label();
             txtSaleNo = new TextBox();
             lblSaleDate = new Label();
@@ -52,17 +53,11 @@
             txtSellingPrice = new TextBox();
             btnAddItem = new Button();
             dgvSaleDetails = new DataGridView();
-            colProduct = new DataGridViewTextBoxColumn();
-            colQty = new DataGridViewTextBoxColumn();
-            colPrice = new DataGridViewTextBoxColumn();
-            colTotal = new DataGridViewTextBoxColumn();
-            colRemove = new DataGridViewButtonColumn();
             lblGrandTotal = new Label();
             pnlActionButtons = new Panel();
             btnSave = new Button();
             btnCancelSale = new Button();
             btnClose = new Button();
-            lblGrandTotalText = new Label();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
             grpProduct.SuspendLayout();
@@ -118,6 +113,17 @@
             pnlMainContainer.Padding = new Padding(29, 33, 29, 33);
             pnlMainContainer.Size = new Size(834, 1077);
             pnlMainContainer.TabIndex = 101;
+            // 
+            // lblGrandTotalText
+            // 
+            lblGrandTotalText.AutoSize = true;
+            lblGrandTotalText.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblGrandTotalText.Location = new Point(182, 893);
+            lblGrandTotalText.Margin = new Padding(4, 0, 4, 0);
+            lblGrandTotalText.Name = "lblGrandTotalText";
+            lblGrandTotalText.Size = new Size(133, 28);
+            lblGrandTotalText.TabIndex = 15;
+            lblGrandTotalText.Text = "Grand Total :";
             // 
             // lblSaleNo
             // 
@@ -252,6 +258,7 @@
             cmbProduct.Name = "cmbProduct";
             cmbProduct.Size = new Size(355, 33);
             cmbProduct.TabIndex = 0;
+            cmbProduct.SelectedIndexChanged += cmbProduct_SelectedIndexChanged;
             // 
             // lblQuantity
             // 
@@ -300,6 +307,7 @@
             btnAddItem.TabIndex = 3;
             btnAddItem.Text = "Add Item";
             btnAddItem.UseVisualStyleBackColor = true;
+            btnAddItem.Click += btnAddItem_Click;
             // 
             // dgvSaleDetails
             // 
@@ -314,7 +322,6 @@
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             dgvSaleDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvSaleDetails.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvSaleDetails.Columns.AddRange(new DataGridViewColumn[] { colProduct, colQty, colPrice, colTotal, colRemove });
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = SystemColors.Window;
             dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
@@ -323,52 +330,14 @@
             dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             dgvSaleDetails.DefaultCellStyle = dataGridViewCellStyle2;
-            dgvSaleDetails.Location = new Point(29, 625);
+            dgvSaleDetails.Location = new Point(29, 610);
             dgvSaleDetails.Margin = new Padding(4, 5, 4, 5);
             dgvSaleDetails.Name = "dgvSaleDetails";
             dgvSaleDetails.RowHeadersWidth = 62;
             dgvSaleDetails.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvSaleDetails.Size = new Size(771, 250);
             dgvSaleDetails.TabIndex = 6;
-            // 
-            // colProduct
-            // 
-            colProduct.HeaderText = "Product";
-            colProduct.MinimumWidth = 8;
-            colProduct.Name = "colProduct";
-            colProduct.ReadOnly = true;
-            colProduct.Width = 150;
-            // 
-            // colQty
-            // 
-            colQty.HeaderText = "Qty";
-            colQty.MinimumWidth = 8;
-            colQty.Name = "colQty";
-            colQty.Width = 70;
-            // 
-            // colPrice
-            // 
-            colPrice.HeaderText = "Price";
-            colPrice.MinimumWidth = 8;
-            colPrice.Name = "colPrice";
-            colPrice.Width = 80;
-            // 
-            // colTotal
-            // 
-            colTotal.HeaderText = "Total";
-            colTotal.MinimumWidth = 8;
-            colTotal.Name = "colTotal";
-            colTotal.ReadOnly = true;
-            colTotal.Width = 90;
-            // 
-            // colRemove
-            // 
-            colRemove.HeaderText = "Remove";
-            colRemove.MinimumWidth = 8;
-            colRemove.Name = "colRemove";
-            colRemove.Text = "Remove";
-            colRemove.UseColumnTextForButtonValue = true;
-            colRemove.Width = 70;
+            dgvSaleDetails.CellClick += dgvSaleDetails_CellClick;
             // 
             // lblGrandTotal
             // 
@@ -401,6 +370,7 @@
             btnSave.TabIndex = 0;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = true;
+            btnSave.Click += btnSave_Click;
             // 
             // btnCancelSale
             // 
@@ -422,17 +392,6 @@
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
             // 
-            // lblGrandTotalText
-            // 
-            lblGrandTotalText.AutoSize = true;
-            lblGrandTotalText.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblGrandTotalText.Location = new Point(182, 893);
-            lblGrandTotalText.Margin = new Padding(4, 0, 4, 0);
-            lblGrandTotalText.Name = "lblGrandTotalText";
-            lblGrandTotalText.Size = new Size(133, 28);
-            lblGrandTotalText.TabIndex = 15;
-            lblGrandTotalText.Text = "Grand Total :";
-            // 
             // SalesForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
@@ -445,6 +404,8 @@
             Name = "SalesForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Sales Entry";
+            WindowState = FormWindowState.Maximized;
+            Load += SalesForm_Load;
             pnlTopHeader.ResumeLayout(false);
             pnlTopHeader.PerformLayout();
             pnlMainContainer.ResumeLayout(false);
@@ -481,11 +442,6 @@
         private System.Windows.Forms.TextBox txtSellingPrice;
         private System.Windows.Forms.Button btnAddItem;
         private System.Windows.Forms.DataGridView dgvSaleDetails;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colProduct;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colQty;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colPrice;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colTotal;
-        private System.Windows.Forms.DataGridViewButtonColumn colRemove;
         private System.Windows.Forms.Label lblGrandTotal;
         private System.Windows.Forms.Panel pnlActionButtons;
         private System.Windows.Forms.Button btnSave;

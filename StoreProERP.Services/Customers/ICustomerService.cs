@@ -36,4 +36,6 @@ public interface ICustomerService
     Task<bool> ExistsCodeAsync(
         string customerCode,
         int excludeCustomerId);
+
+    Task<ServiceResult<List<CustomerDto>>> GetActiveAsync();
 }

@@ -234,4 +234,34 @@ public class CustomerService : ICustomerService
 
         return ServiceResult.Ok("Customer deactivated successfully.");
     }
+
+    public async Task<ServiceResult<List<CustomerDto>>> GetActiveAsync()
+    {
+        var customers = await _context.Customers
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.CustomerName)
+            .Select(c => new CustomerDto
+            {
+                CustomerId = c.CustomerId,
+                CustomerCode = c.CustomerCode,
+                CustomerName = c.CustomerName,
+                ContactPerson = c.ContactPerson,
+                MobileNo = c.MobileNo,
+                AlternateMobileNo = c.AlternateMobileNo,
+                Email = c.Email,
+                GSTIN = c.GSTIN,
+                AddressLine1 = c.AddressLine1,
+                AddressLine2 = c.AddressLine2,
+                City = c.City,
+                State = c.State,
+                PostalCode = c.PostalCode,
+                CreditLimit = c.CreditLimit,
+                OpeningBalance = c.OpeningBalance,
+                ImagePath = c.ImagePath,
+                IsActive = c.IsActive
+            })
+            .ToListAsync();
+
+        return ServiceResult<List<CustomerDto>>.Ok(customers);
+    }
 }
