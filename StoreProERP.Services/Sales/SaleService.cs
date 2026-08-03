@@ -1,0 +1,340 @@
+﻿using Microsoft.EntityFrameworkCore;
+using StoreProERP.Data.Context;
+using StoreProERP.Services.Common;
+
+public class SaleService : ISaleService
+{
+    private readonly ApplicationDbContext _context;
+
+    public SaleService(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+    // for future update , if we want to generate sale number with date prefix
+    //public async Task<ServiceResult<string>> GenerateSaleNumberAsync()
+    //{
+    //    string prefix = "SAL";
+
+    //    string today =
+    //        DateTime.Today.ToString("yyyyMMdd");
+
+    //    string baseNumber = $"{prefix}-{today}-";
+
+    //    int count = await _context.Sales
+    //        .CountAsync(x =>
+    //            x.SaleNo.StartsWith(baseNumber));
+
+    //    string saleNo =
+    //        $"{baseNumber}{(count + 1):0000}";
+
+    //    return ServiceResult<string>.Ok(saleNo);
+    //}
+
+    public async Task<ServiceResult<string>> GenerateSaleNumberAsync()
+    {
+        int count = await _context.Sales.CountAsync();
+
+        string number = $"SAL{(count + 1):000000}";
+
+        return ServiceResult<string>.Ok(number);
+    }
+
+    public async Task<ServiceResult> AddAsync(SaleDto dto)
+    {
+        if (dto.Details == null || dto.Details.Count == 0)
+            return ServiceResult.Fail(
+                "Please add at least one product.");
+
+        if (dto.CustomerId <= 0)
+            return ServiceResult.Fail(
+                "Please select a customer.");
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            Sale sale = new()
+            {
+                SaleNo = dto.SaleNo,
+                SaleDate = dto.SaleDate,
+                CustomerId = dto.CustomerId,
+                InvoiceNo = dto.InvoiceNo,
+                Remarks = dto.Remarks,
+                TotalAmount = dto.TotalAmount,
+                IsCancelled = false
+            };
+
+            _context.Sales.Add(sale);
+
+            await _context.SaveChangesAsync();
+
+            var productIds = dto.Details
+                .Select(x => x.ProductId)
+                .Distinct()
+                .ToList();
+
+            var products = await _context.Products
+                .Where(x => productIds.Contains(x.ProductId))
+                .ToDictionaryAsync(x => x.ProductId);
+
+            foreach (var item in dto.Details)
+            {
+                if (!products.TryGetValue(
+                    item.ProductId,
+                    out var product))
+                {
+                    await transaction.RollbackAsync();
+
+                    return ServiceResult.Fail(
+                        $"Product {item.ProductId} not found.");
+                }
+
+                if (product.CurrentStock < item.Quantity)
+                {
+                    await transaction.RollbackAsync();
+
+                    return ServiceResult.Fail(
+                        $"Insufficient stock for " +
+                        $"{product.ProductName}.");
+                }
+
+                SaleDetail detail = new()
+                {
+                    SaleId = sale.SaleId,
+                    ProductId = item.ProductId,
+                    Quantity = item.Quantity,
+                    SellingPrice = item.SellingPrice,
+                    LineTotal = item.LineTotal
+                };
+
+                _context.SaleDetails.Add(detail);
+
+                product.CurrentStock -= item.Quantity;
+            }
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return ServiceResult.Ok(
+                "Sale saved successfully.");
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+
+            return ServiceResult.Fail(ex.Message);
+        }
+    }
+    public async Task<ServiceResult<List<SaleDto>>> GetAllAsync()
+    {
+        var sales = await _context.Sales
+            .Include(x => x.Customer)
+            .OrderByDescending(x => x.SaleDate)
+            .Select(x => new SaleDto
+            {
+                SaleId = x.SaleId,
+                SaleNo = x.SaleNo,
+                SaleDate = x.SaleDate,
+                CustomerId = x.CustomerId,
+                CustomerName = x.Customer.CustomerName,
+                InvoiceNo = x.InvoiceNo,
+                TotalAmount = x.TotalAmount,
+                Remarks = x.Remarks,
+                IsCancelled = x.IsCancelled
+            })
+            .ToListAsync();
+
+        return ServiceResult<List<SaleDto>>.Ok(sales);
+    }
+
+    public async Task<ServiceResult<SaleDto>>GetByIdAsync(int saleId)
+    {
+        try
+        {
+            var sale = await _context.Sales
+                .Include(x => x.Customer)
+                .Include(x => x.Details)
+                    .ThenInclude(d => d.Product)
+                        .ThenInclude(p => p.Unit)
+                .FirstOrDefaultAsync(x =>
+                    x.SaleId == saleId);
+
+            if (sale == null)
+                return ServiceResult<SaleDto>
+                    .Fail("Sale not found.");
+
+            SaleDto dto = new()
+            {
+                SaleId = sale.SaleId,
+                SaleNo = sale.SaleNo,
+                SaleDate = sale.SaleDate,
+                CustomerId = sale.CustomerId,
+                CustomerName = sale.Customer.CustomerName,
+                InvoiceNo = sale.InvoiceNo,
+                TotalAmount = sale.TotalAmount,
+                Remarks = sale.Remarks,
+                IsCancelled = sale.IsCancelled
+            };
+
+            foreach (var detail in sale.Details)
+            {
+                dto.Details.Add(new SaleDetailDto
+                {
+                    SaleDetailId = detail.SaleDetailId,
+
+                    ProductId = detail.ProductId,
+
+                    ProductCode = detail.Product.ProductCode,
+
+                    ProductName = detail.Product.ProductName,
+
+                    UnitName = detail.Product.Unit.UnitName,
+
+                    Quantity = detail.Quantity,
+
+                    SellingPrice = detail.SellingPrice,
+
+                    LineTotal = detail.LineTotal
+                });
+            }
+
+            return ServiceResult<SaleDto>.Ok(dto);
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<SaleDto>
+                .Fail(ex.Message);
+        }
+    }
+
+    public async Task<ServiceResult<List<SaleDto>>> SearchAsync(
+        SaleSearchDto search)
+    {
+        try
+        {
+            IQueryable<Sale> query = _context.Sales
+                .Include(x => x.Customer);
+
+            if (!search.IncludeCancelled)
+            {
+                query = query.Where(x => !x.IsCancelled);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search.SaleNo))
+            {
+                query = query.Where(x =>
+                    x.SaleNo.Contains(search.SaleNo));
+            }
+
+            if (search.CustomerId.HasValue)
+            {
+                query = query.Where(x =>
+                    x.CustomerId == search.CustomerId.Value);
+            }
+
+            if (search.FromDate.HasValue)
+            {
+                DateTime from = search.FromDate.Value.Date;
+
+                query = query.Where(x =>
+                    x.SaleDate >= from);
+            }
+
+            if (search.ToDate.HasValue)
+            {
+                DateTime to = search.ToDate.Value.Date.AddDays(1);
+
+                query = query.Where(x =>
+                    x.SaleDate < to);
+            }
+
+            List<Sale> sales = await query
+                .OrderByDescending(x => x.SaleDate)
+                .ThenByDescending(x => x.SaleId)
+                .ToListAsync();
+
+            List<SaleDto> dto = sales
+                .Select(x => new SaleDto
+                {
+                    SaleId = x.SaleId,
+                    SaleNo = x.SaleNo,
+                    SaleDate = x.SaleDate,
+                    CustomerId = x.CustomerId,
+                    CustomerName = x.Customer.CustomerName,
+                    InvoiceNo = x.InvoiceNo,
+                    TotalAmount = x.TotalAmount,
+                    Remarks = x.Remarks,
+                    IsCancelled = x.IsCancelled
+                })
+                .ToList();
+
+            return ServiceResult<List<SaleDto>>.Ok(dto);
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<List<SaleDto>>
+                .Fail(ex.Message);
+        }
+    }
+
+    public async Task<ServiceResult> CancelSaleAsync(int saleId)
+    {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            var sale = await _context.Sales
+                .Include(x => x.Details)
+                .FirstOrDefaultAsync(x =>
+                    x.SaleId == saleId);
+
+            if (sale == null)
+                return ServiceResult.Fail("Sale not found.");
+
+            if (sale.IsCancelled)
+                return ServiceResult.Fail("Sale is already cancelled.");
+
+            // Load all affected products
+            var productIds = sale.Details
+                .Select(x => x.ProductId)
+                .Distinct()
+                .ToList();
+
+            var products = await _context.Products
+                .Where(x => productIds.Contains(x.ProductId))
+                .ToDictionaryAsync(x => x.ProductId);
+
+            // Restore stock
+            foreach (var detail in sale.Details)
+            {
+                if (!products.TryGetValue(detail.ProductId, out var product))
+                {
+                    await transaction.RollbackAsync();
+
+                    return ServiceResult.Fail(
+                        $"Product not found (Id: {detail.ProductId}).");
+                }
+
+                product.CurrentStock += detail.Quantity;
+            }
+
+            sale.IsCancelled = true;
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return ServiceResult.Ok(
+                "Sale cancelled successfully.");
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+
+            return ServiceResult.Fail(ex.Message);
+        }
+    }
+}

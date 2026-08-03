@@ -173,8 +173,7 @@ public class PurchaseService : IPurchaseService
         return ServiceResult<List<PurchaseDto>>.Ok(purchases);
     }
 
-    public async Task<ServiceResult<PurchaseDto>>
-    GetByIdAsync(int purchaseId)
+    public async Task<ServiceResult<PurchaseDto>> GetByIdAsync(int purchaseId)
     {
         try
         {

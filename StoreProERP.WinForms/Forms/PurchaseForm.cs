@@ -49,7 +49,7 @@ namespace StoreProERP.Forms
 
         private async void PurchaseForm_Load(object sender, EventArgs e)
         {
-            MessageBox.Show(GetHashCode().ToString());
+           // MessageBox.Show(GetHashCode().ToString());
 
             dgvPurchaseDetails.DataError += dgvPurchaseDetails_DataError;
             _bindingSource.DataSource = _details;
