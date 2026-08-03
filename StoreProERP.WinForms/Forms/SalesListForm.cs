@@ -273,5 +273,10 @@ namespace StoreProERP.Forms
         {
             Close();
         }
+
+        private void pnlMainContainer_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

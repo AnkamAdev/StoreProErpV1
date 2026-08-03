@@ -432,7 +432,7 @@ namespace StoreProERP.Forms
 
         private async void btnCancelPurchase_Click(object sender, EventArgs e)
         {
-            if (_selectedPurchaseId == 0)
+            if (_purchaseId == 0)
             {
                 MessageBoxHelper.ShowWarning(
                     "Please select a Purchase.");
@@ -445,7 +445,7 @@ namespace StoreProERP.Forms
                 return;
 
             var result =
-                await _purchaseService.CancelAsync(_selectedPurchaseId);
+                await _purchaseService.CancelAsync(_purchaseId);
 
             if (!result.Success)
             {

@@ -28,6 +28,8 @@ namespace StoreProERP.Forms
         private int _saleId;
 
         private FormMode _formMode = FormMode.Add;
+        private int _selectedSaleId = 0;
+
         public SalesForm(
            ISaleService saleService,
            ICustomerService customerService,
@@ -512,5 +514,37 @@ namespace StoreProERP.Forms
             CalculateGrandTotal();
         }
 
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private async void btnCancelSale_Click(object sender, EventArgs e)
+        {
+            if (_saleId == 0)
+            {
+                MessageBoxHelper.ShowWarning(
+                    "Please select a Sale.");
+
+                return;
+            }
+
+            if (!MessageBoxHelper.Confirm(
+                "Cancel this Sale?"))
+                return;
+
+            var result =
+                await _saleService.CancelSaleAsync(_saleId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
+
+            MessageBoxHelper.ShowSuccess(result.Message);
+
+            await ResetForm();
+        }
     }
 }

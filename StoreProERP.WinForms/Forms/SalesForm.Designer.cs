@@ -381,6 +381,7 @@
             btnCancelSale.TabIndex = 1;
             btnCancelSale.Text = "Cancel Sale";
             btnCancelSale.UseVisualStyleBackColor = true;
+            btnCancelSale.Click += btnCancelSale_Click;
             // 
             // btnClose
             // 
@@ -391,6 +392,7 @@
             btnClose.TabIndex = 2;
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
+            btnClose.Click += btnClose_Click;
             // 
             // SalesForm
             // 

@@ -93,8 +93,9 @@
             pnlMainContainer.Margin = new Padding(4, 5, 4, 5);
             pnlMainContainer.Name = "pnlMainContainer";
             pnlMainContainer.Padding = new Padding(21, 25, 21, 25);
-            pnlMainContainer.Size = new Size(977, 960);
+            pnlMainContainer.Size = new Size(977, 777);
             pnlMainContainer.TabIndex = 101;
+            pnlMainContainer.Paint += pnlMainContainer_Paint;
             // 
             // grpSearch
             // 
@@ -114,7 +115,7 @@
             grpSearch.Margin = new Padding(4, 5, 4, 5);
             grpSearch.Name = "grpSearch";
             grpSearch.Padding = new Padding(4, 5, 4, 5);
-            grpSearch.Size = new Size(935, 300);
+            grpSearch.Size = new Size(935, 253);
             grpSearch.TabIndex = 0;
             grpSearch.TabStop = false;
             grpSearch.Text = "Search";
@@ -122,7 +123,7 @@
             // lblSaleNoSearch
             // 
             lblSaleNoSearch.AutoSize = true;
-            lblSaleNoSearch.Location = new Point(29, 47);
+            lblSaleNoSearch.Location = new Point(29, 33);
             lblSaleNoSearch.Margin = new Padding(4, 0, 4, 0);
             lblSaleNoSearch.Name = "lblSaleNoSearch";
             lblSaleNoSearch.Size = new Size(73, 25);
@@ -131,7 +132,7 @@
             // 
             // txtSaleNoSearch
             // 
-            txtSaleNoSearch.Location = new Point(129, 42);
+            txtSaleNoSearch.Location = new Point(129, 28);
             txtSaleNoSearch.Margin = new Padding(4, 5, 4, 5);
             txtSaleNoSearch.Name = "txtSaleNoSearch";
             txtSaleNoSearch.Size = new Size(184, 31);
@@ -140,7 +141,7 @@
             // lblCustomerSearch
             // 
             lblCustomerSearch.AutoSize = true;
-            lblCustomerSearch.Location = new Point(343, 47);
+            lblCustomerSearch.Location = new Point(343, 33);
             lblCustomerSearch.Margin = new Padding(4, 0, 4, 0);
             lblCustomerSearch.Name = "lblCustomerSearch";
             lblCustomerSearch.Size = new Size(89, 25);
@@ -151,7 +152,7 @@
             // 
             cmbCustomerSearch.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCustomerSearch.FormattingEnabled = true;
-            cmbCustomerSearch.Location = new Point(443, 42);
+            cmbCustomerSearch.Location = new Point(443, 28);
             cmbCustomerSearch.Margin = new Padding(4, 5, 4, 5);
             cmbCustomerSearch.Name = "cmbCustomerSearch";
             cmbCustomerSearch.Size = new Size(284, 33);
@@ -160,7 +161,7 @@
             // lblFromDate
             // 
             lblFromDate.AutoSize = true;
-            lblFromDate.Location = new Point(29, 105);
+            lblFromDate.Location = new Point(29, 91);
             lblFromDate.Margin = new Padding(4, 0, 4, 0);
             lblFromDate.Name = "lblFromDate";
             lblFromDate.Size = new Size(96, 25);
@@ -171,7 +172,7 @@
             // 
             dtpFromDate.CustomFormat = "dd/MM/yyyy";
             dtpFromDate.Format = DateTimePickerFormat.Custom;
-            dtpFromDate.Location = new Point(129, 100);
+            dtpFromDate.Location = new Point(129, 86);
             dtpFromDate.Margin = new Padding(4, 5, 4, 5);
             dtpFromDate.Name = "dtpFromDate";
             dtpFromDate.Size = new Size(184, 31);
@@ -180,7 +181,7 @@
             // lblToDate
             // 
             lblToDate.AutoSize = true;
-            lblToDate.Location = new Point(343, 105);
+            lblToDate.Location = new Point(343, 91);
             lblToDate.Margin = new Padding(4, 0, 4, 0);
             lblToDate.Name = "lblToDate";
             lblToDate.Size = new Size(72, 25);
@@ -191,7 +192,7 @@
             // 
             dtpToDate.CustomFormat = "dd/MM/yyyy";
             dtpToDate.Format = DateTimePickerFormat.Custom;
-            dtpToDate.Location = new Point(443, 100);
+            dtpToDate.Location = new Point(443, 86);
             dtpToDate.Margin = new Padding(4, 5, 4, 5);
             dtpToDate.Name = "dtpToDate";
             dtpToDate.Size = new Size(184, 31);
@@ -200,7 +201,7 @@
             // chkIncludeCancelled
             // 
             chkIncludeCancelled.AutoSize = true;
-            chkIncludeCancelled.Location = new Point(29, 167);
+            chkIncludeCancelled.Location = new Point(29, 134);
             chkIncludeCancelled.Margin = new Padding(4, 5, 4, 5);
             chkIncludeCancelled.Name = "chkIncludeCancelled";
             chkIncludeCancelled.Size = new Size(175, 29);
@@ -210,7 +211,7 @@
             // 
             // btnSearch
             // 
-            btnSearch.Location = new Point(29, 222);
+            btnSearch.Location = new Point(29, 182);
             btnSearch.Margin = new Padding(4, 5, 4, 5);
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(121, 50);
@@ -221,7 +222,7 @@
             // 
             // btnRefresh
             // 
-            btnRefresh.Location = new Point(164, 222);
+            btnRefresh.Location = new Point(164, 182);
             btnRefresh.Margin = new Padding(4, 5, 4, 5);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new Size(121, 50);
@@ -252,14 +253,14 @@
             dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             dgvSales.DefaultCellStyle = dataGridViewCellStyle2;
-            dgvSales.Location = new Point(21, 342);
+            dgvSales.Location = new Point(18, 302);
             dgvSales.Margin = new Padding(4, 5, 4, 5);
             dgvSales.MultiSelect = false;
             dgvSales.Name = "dgvSales";
             dgvSales.ReadOnly = true;
             dgvSales.RowHeadersWidth = 62;
             dgvSales.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvSales.Size = new Size(934, 433);
+            dgvSales.Size = new Size(934, 298);
             dgvSales.TabIndex = 1;
             dgvSales.CellDoubleClick += dgvSales_CellDoubleClick;
             // 
@@ -267,7 +268,7 @@
             // 
             lblRecordCount.AutoSize = true;
             lblRecordCount.Font = new Font("Segoe UI", 9F);
-            lblRecordCount.Location = new Point(21, 792);
+            lblRecordCount.Location = new Point(18, 625);
             lblRecordCount.Margin = new Padding(4, 0, 4, 0);
             lblRecordCount.Name = "lblRecordCount";
             lblRecordCount.Size = new Size(99, 25);
@@ -280,7 +281,7 @@
             pnlActionButtons.Controls.Add(btnCancelSale);
             pnlActionButtons.Controls.Add(btnPrint);
             pnlActionButtons.Controls.Add(btnClose);
-            pnlActionButtons.Location = new Point(21, 842);
+            pnlActionButtons.Location = new Point(18, 675);
             pnlActionButtons.Margin = new Padding(4, 5, 4, 5);
             pnlActionButtons.Name = "pnlActionButtons";
             pnlActionButtons.Size = new Size(934, 75);
@@ -334,7 +335,7 @@
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(977, 1018);
+            ClientSize = new Size(977, 835);
             Controls.Add(pnlMainContainer);
             Controls.Add(pnlTopHeader);
             Font = new Font("Segoe UI", 9F);
