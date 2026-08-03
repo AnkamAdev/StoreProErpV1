@@ -48,7 +48,7 @@ namespace StoreProERP.Forms
 
             dtpToDate.Value = DateTime.Today;
 
-            await LoadPurchasesAsync();
+            await LoadAllPurchasesAsync();
         }
 
         private async void txtSearchPurchaseNo_KeyDown(object sender, KeyEventArgs e)
@@ -148,9 +148,11 @@ namespace StoreProERP.Forms
 
         private void ConfigureGrid()
         {
+          
             DataGridViewHelper.ApplyStandardSettings(dgvPurchases);
 
             dgvPurchases.AutoGenerateColumns = true;
+
         }
 
         private async Task LoadPurchasesAsync()
@@ -178,6 +180,26 @@ namespace StoreProERP.Forms
             UpdateRecordCount(result.Data.Count);
         }
 
+        private async Task LoadAllPurchasesAsync()
+        {
+            int? supplierId =
+                ComboBoxHelper.SelectedValueAsInt(cmbSupplier);
+
+            var result = await _purchaseService.GetAllAsync();
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(result.Message);
+                return;
+            }
+
+            _bindingSource.DataSource = result.Data;
+
+            dgvPurchases.ClearSelection();
+
+            UpdateRecordCount(result.Data.Count);
+        }
+
         private void dgvPurchases_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
@@ -189,8 +211,7 @@ namespace StoreProERP.Forms
                 return;
 
             ConfigureGridColumns();
-
-            _gridConfigured = true;
+           
         }
 
         private void ConfigureGridColumns()
@@ -205,9 +226,6 @@ namespace StoreProERP.Forms
                         .Visible = false;
 
             dgvPurchases.Columns[nameof(PurchaseDto.Remarks)]
-                        .Visible = false;
-
-            dgvPurchases.Columns[nameof(PurchaseDto.Details)]
                         .Visible = false;
 
             dgvPurchases.Columns[nameof(PurchaseDto.PurchaseNo)]
@@ -227,6 +245,8 @@ namespace StoreProERP.Forms
 
             dgvPurchases.Columns[nameof(PurchaseDto.IsCancelled)]
                         .HeaderText = "Cancelled";
+
+            _gridConfigured = true;
         }
 
         private void dgvPurchases_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
