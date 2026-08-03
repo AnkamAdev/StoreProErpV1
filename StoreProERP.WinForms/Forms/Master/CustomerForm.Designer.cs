@@ -73,18 +73,6 @@
             lblRecordCount = new Label();
             grpCustomerList = new GroupBox();
             dgvCustomers = new DataGridView();
-            colCustomerCode = new DataGridViewTextBoxColumn();
-            colCustomerName = new DataGridViewTextBoxColumn();
-            colContactPerson = new DataGridViewTextBoxColumn();
-            colMobile = new DataGridViewTextBoxColumn();
-            colCity = new DataGridViewTextBoxColumn();
-            colCreditLimit = new DataGridViewTextBoxColumn();
-            colStatus = new DataGridViewTextBoxColumn();
-            colCustomerId = new DataGridViewTextBoxColumn();
-            colImagePath = new DataGridViewTextBoxColumn();
-            colAddress = new DataGridViewTextBoxColumn();
-            colGSTIN = new DataGridViewTextBoxColumn();
-            colOpeningBalance = new DataGridViewTextBoxColumn();
             pnlActionButtons = new Panel();
             btnNew = new Button();
             btnSave = new Button();
@@ -624,7 +612,6 @@
             dgvCustomers.AllowUserToAddRows = false;
             dgvCustomers.BackgroundColor = Color.White;
             dgvCustomers.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvCustomers.Columns.AddRange(new DataGridViewColumn[] { colCustomerCode, colCustomerName, colContactPerson, colMobile, colCity, colCreditLimit, colStatus, colCustomerId, colImagePath, colAddress, colGSTIN, colOpeningBalance });
             dgvCustomers.Dock = DockStyle.Fill;
             dgvCustomers.Font = new Font("Segoe UI", 9F);
             dgvCustomers.Location = new Point(4, 31);
@@ -637,107 +624,6 @@
             dgvCustomers.TabIndex = 22;
             dgvCustomers.CellClick += dgvCustomers_CellClick;
             dgvCustomers.CellDoubleClick += dgvCustomers_CellDoubleClick;
-            // 
-            // colCustomerCode
-            // 
-            colCustomerCode.HeaderText = "Customer Code";
-            colCustomerCode.MinimumWidth = 8;
-            colCustomerCode.Name = "colCustomerCode";
-            colCustomerCode.ReadOnly = true;
-            colCustomerCode.Width = 150;
-            // 
-            // colCustomerName
-            // 
-            colCustomerName.HeaderText = "Customer Name";
-            colCustomerName.MinimumWidth = 8;
-            colCustomerName.Name = "colCustomerName";
-            colCustomerName.ReadOnly = true;
-            colCustomerName.Width = 150;
-            // 
-            // colContactPerson
-            // 
-            colContactPerson.HeaderText = "Contact Person";
-            colContactPerson.MinimumWidth = 8;
-            colContactPerson.Name = "colContactPerson";
-            colContactPerson.ReadOnly = true;
-            colContactPerson.Width = 150;
-            // 
-            // colMobile
-            // 
-            colMobile.HeaderText = "Mobile";
-            colMobile.MinimumWidth = 8;
-            colMobile.Name = "colMobile";
-            colMobile.ReadOnly = true;
-            colMobile.Width = 150;
-            // 
-            // colCity
-            // 
-            colCity.HeaderText = "City";
-            colCity.MinimumWidth = 8;
-            colCity.Name = "colCity";
-            colCity.ReadOnly = true;
-            colCity.Width = 150;
-            // 
-            // colCreditLimit
-            // 
-            colCreditLimit.HeaderText = "Credit Limit";
-            colCreditLimit.MinimumWidth = 8;
-            colCreditLimit.Name = "colCreditLimit";
-            colCreditLimit.ReadOnly = true;
-            colCreditLimit.Width = 150;
-            // 
-            // colStatus
-            // 
-            colStatus.HeaderText = "Status";
-            colStatus.MinimumWidth = 8;
-            colStatus.Name = "colStatus";
-            colStatus.ReadOnly = true;
-            colStatus.Width = 150;
-            // 
-            // colCustomerId
-            // 
-            colCustomerId.HeaderText = "CustomerId";
-            colCustomerId.MinimumWidth = 8;
-            colCustomerId.Name = "colCustomerId";
-            colCustomerId.ReadOnly = true;
-            colCustomerId.Visible = false;
-            colCustomerId.Width = 150;
-            // 
-            // colImagePath
-            // 
-            colImagePath.HeaderText = "ImagePath";
-            colImagePath.MinimumWidth = 8;
-            colImagePath.Name = "colImagePath";
-            colImagePath.ReadOnly = true;
-            colImagePath.Visible = false;
-            colImagePath.Width = 150;
-            // 
-            // colAddress
-            // 
-            colAddress.HeaderText = "Address";
-            colAddress.MinimumWidth = 8;
-            colAddress.Name = "colAddress";
-            colAddress.ReadOnly = true;
-            colAddress.Visible = false;
-            colAddress.Width = 150;
-            // 
-            // colGSTIN
-            // 
-            colGSTIN.HeaderText = "GSTIN";
-            colGSTIN.MinimumWidth = 8;
-            colGSTIN.Name = "colGSTIN";
-            colGSTIN.ReadOnly = true;
-            colGSTIN.Visible = false;
-            colGSTIN.Width = 150;
-            // 
-            // colOpeningBalance
-            // 
-            colOpeningBalance.HeaderText = "OpeningBalance";
-            colOpeningBalance.MinimumWidth = 8;
-            colOpeningBalance.Name = "colOpeningBalance";
-            colOpeningBalance.ReadOnly = true;
-            colOpeningBalance.Visible = false;
-            colOpeningBalance.Width = 150;
             // 
             // pnlActionButtons
             // 
@@ -901,18 +787,6 @@
         private System.Windows.Forms.Label lblRecordCount;
         private System.Windows.Forms.GroupBox grpCustomerList;
         private System.Windows.Forms.DataGridView dgvCustomers;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCustomerCode;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCustomerName;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colContactPerson;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colMobile;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCity;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCreditLimit;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCustomerId;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colImagePath;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colAddress;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colGSTIN;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colOpeningBalance;
         private System.Windows.Forms.Panel pnlActionButtons;
         private System.Windows.Forms.Button btnNew;
         private System.Windows.Forms.Button btnSave;
