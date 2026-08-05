@@ -307,5 +307,47 @@ namespace StoreProERP.Forms
 
             form.Show();
         }
+
+        private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using AboutForm form = new();
+
+            form.ShowDialog(this);
+        }
+
+        private void databaseConnectionToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var scope = Program.AppHost!
+                .Services
+                .CreateScope();
+
+            var form = scope.ServiceProvider
+                .GetRequiredService<ConnectionSettingsForm>();
+
+            form.ShowDialog(this);
+        }
+
+        private void backupDatabaseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var scope =
+       Program.AppHost.Services.CreateScope();
+
+            var form =
+                scope.ServiceProvider
+                     .GetRequiredService<BackupDatabaseForm>();
+
+            form.ShowDialog(this);
+        }
+
+        private void restoreDataToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var scope =  Program.AppHost.Services.CreateScope();
+
+            var form =
+                scope.ServiceProvider
+                     .GetRequiredService<RestoreDatabaseForm>();
+
+            form.ShowDialog(this);
+        }
     }
 }

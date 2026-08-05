@@ -10,7 +10,7 @@ public class AuthenticationService : IAuthenticationService
 {
     private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public AuthenticationService(
+            public AuthenticationService(
         IDbContextFactory<ApplicationDbContext> contextFactory)
     {
         _contextFactory = contextFactory;

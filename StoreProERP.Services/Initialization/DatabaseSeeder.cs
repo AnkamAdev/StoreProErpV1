@@ -9,21 +9,26 @@ namespace StoreProERP.Services.Initialization;
 
 public class DatabaseSeeder : IDatabaseSeeder
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public DatabaseSeeder(ApplicationDbContext context)
+    public DatabaseSeeder(
+        IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task SeedAsync()
     {
-        await _context.Database.MigrateAsync();
+        await using var context =
+            await _contextFactory.CreateDbContextAsync();
 
-        if (await _context.Users.AnyAsync())
+        await context.Database.MigrateAsync();
+
+        if (await context.Users.AnyAsync())
             return;
 
-        var password = PasswordHasher.HashPassword("Admin@123");
+        var password =
+            PasswordHasher.HashPassword("Admin@123");
 
         var admin = new User
         {
@@ -34,8 +39,8 @@ public class DatabaseSeeder : IDatabaseSeeder
             Email = "admin@storepro.local"
         };
 
-        _context.Users.Add(admin);
+        context.Users.Add(admin);
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 }
