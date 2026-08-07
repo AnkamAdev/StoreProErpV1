@@ -37,6 +37,14 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException +=
             CurrentDomain_UnhandledException;
 
+        SplashForm splash = new();
+
+        splash.Show();
+
+        Application.DoEvents();
+
+        splash.UpdateStatus("Loading configuration...", 10);
+
         // Build Host
         AppHost = Host.CreateDefaultBuilder()
             .ConfigureAppConfiguration((context, config) =>
@@ -61,14 +69,10 @@ internal static class Program
             })
             .Build();
 
-    //    var db =
-    //Program.AppHost!
-    //    .Services
-    //    .GetRequiredService<DatabaseSettingsService>();
+        splash.UpdateStatus("Initializing services...", 30);
 
-    //    var builder = db.Load();
+        Application.DoEvents();
 
-    //    MessageBox.Show(builder.InitialCatalog);
 
 
         using (var scope = AppHost.Services.CreateScope())
@@ -78,10 +82,29 @@ internal static class Program
             seeder.SeedAsync().GetAwaiter().GetResult();
         }
 
+        splash.UpdateStatus("Checking database...", 50);
+
+        Application.DoEvents();
+
+
         using var scopeApp = AppHost.Services.CreateScope();
 
         var loginForm =
             scopeApp.ServiceProvider.GetRequiredService<LoginForm>();
+
+        splash.UpdateStatus("Loading user interface...", 80);
+
+        Application.DoEvents();
+
+        splash.UpdateStatus("Ready...", 100);
+
+        Application.DoEvents();
+
+        splash.Hide();
+
+        Application.DoEvents();
+
+        splash.Dispose();
 
         Application.Run(loginForm);
     }
