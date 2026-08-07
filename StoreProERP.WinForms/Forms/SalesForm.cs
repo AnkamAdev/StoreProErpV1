@@ -67,6 +67,7 @@ namespace StoreProERP.Forms
                 await LoadSaleDataAsync();
 
                 SetViewMode();
+                ConfigureGrid();
             }
         }
 
@@ -178,7 +179,8 @@ namespace StoreProERP.Forms
             dgvSaleDetails.Columns[nameof(SaleDetailDto.LineTotal)]
                               .HeaderText = "Line Total";
 
-
+            if (_formMode == FormMode.View)
+                return;
             //add remove button column if it doesn't exist
             if (!dgvSaleDetails.Columns.Contains("Remove"))
             {
