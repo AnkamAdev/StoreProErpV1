@@ -22,4 +22,7 @@ public class Sale
 
     public ICollection<SaleDetail> Details
         = new List<SaleDetail>();
+
+    public ICollection<SalesReturn> SalesReturns
+       = new List<SalesReturn>();
 }

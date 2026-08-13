@@ -71,9 +71,7 @@ namespace StoreProERP.Forms
             OpenSelectedPurchase();
         }
 
-        private async void btnCancelPurchase_Click(
-    object sender,
-    EventArgs e)
+        private async void btnCancelPurchase_Click(    object sender,    EventArgs e)
         {
             if (SelectedPurchaseId == 0)
             {

@@ -233,32 +233,82 @@ namespace StoreProERP.Forms
         }
 
         private async void btnCancelSale_Click(
-    object sender,
-    EventArgs e)
+            object sender,
+            EventArgs e)
         {
             if (SelectedSaleId == 0)
-                return;
-
-            if (MessageBoxHelper.ShowQuestion(
-                "Cancel this sale?") != DialogResult.Yes)
-                return;
-
-            var result =
-                await _saleService.CancelSaleAsync(
-                    SelectedSaleId);
-
-            if (!result.Success)
             {
-                MessageBoxHelper.ShowError(
-                    result.Message);
+                MessageBox.Show(
+                    "Please select a sale first.",
+                    "Cancel Sale",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
 
                 return;
             }
 
-            MessageBoxHelper.ShowSuccess(
-                result.Message);
+            if (dgvSales.CurrentRow == null)
+                return;
 
-            await LoadSalesAsync();
+            object? value =
+                dgvSales.CurrentRow.Cells[
+                    nameof(SaleDto.IsCancelled)].Value;
+
+            bool isCancelled =
+                value is bool cancelled && cancelled;
+
+            if (isCancelled)
+            {
+                MessageBox.Show(
+                    "This sale is already cancelled.",
+                    "Cancel Sale",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                "Are you sure you want to cancel this sale?\n\n" +
+                "The sold quantities will be returned to stock.",
+                "Confirm Sale Cancellation",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes)
+                return;
+
+            btnCancelSale.Enabled = false;
+
+            try
+            {
+                var saleService =
+                    Program.AppHost!
+                        .Services
+                        .GetRequiredService<ISaleService>();
+
+                var result =
+                    await saleService.CancelSaleAsync(
+                        SelectedSaleId);
+
+                if (!result.Success)
+                {
+                    MessageBoxHelper.ShowError(
+                        result.Message);
+
+                    return;
+                }
+
+                MessageBoxHelper.ShowSuccess(
+                    result.Message);
+
+                // Refresh the Sales List
+                await LoadSalesAsync();
+            }
+            finally
+            {
+                btnCancelSale.Enabled = true;
+            }
         }
 
         private void btnPrint_Click(
@@ -316,7 +366,7 @@ namespace StoreProERP.Forms
             object sender,
             DataGridViewCellFormattingEventArgs e)
         {
-            
+
         }
 
         private void UpdatePrintInvoiceButton()
@@ -341,6 +391,58 @@ namespace StoreProERP.Forms
                 value is bool cancelled && cancelled;
 
             btnPrintInvoice.Enabled = !isCancelled;
+        }
+
+        private void dgvSales_SelectionChanged(object sender, EventArgs e)
+        {
+            UpdatePrintInvoiceButton();
+            UpdateSalesActionButtons();
+        }
+
+        private void btnSalesReturn_Click(object sender, EventArgs e)
+        {
+            OpenSalesReturn();
+        }
+
+        private void OpenSalesReturn()
+        {
+            if (SelectedSaleId == 0)
+            {
+                MessageBoxHelper.ShowError(
+                    "Please select a sale.");
+
+                return;
+            }
+
+            var form =
+                Program.AppHost!
+                    .Services
+                    .GetRequiredService<SalesReturnForm>();
+
+            form.InitializeForReturn(
+                SelectedSaleId);
+
+            form.MdiParent = MdiParent;
+
+            form.Show();
+        }
+
+        private void UpdateSalesActionButtons()
+        {
+            if (dgvSales.CurrentRow == null)
+            {
+                btnSalesReturn.Enabled = false;
+
+                return;
+            }
+
+            bool isCancelled =
+                Convert.ToBoolean(
+                    dgvSales.CurrentRow.Cells[
+                        nameof(SaleDto.IsCancelled)].Value);
+
+            btnSalesReturn.Enabled =
+                !isCancelled;
         }
     }
 
