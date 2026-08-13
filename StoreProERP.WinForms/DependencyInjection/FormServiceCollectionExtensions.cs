@@ -24,6 +24,7 @@ public static class FormServiceCollectionExtensions
         services.AddTransient<RestoreDatabaseForm>();
         services.AddTransient<StockOverviewForm>();
         services.AddTransient<SalesReturnForm>();
+        services.AddTransient<PurchaseReturnForm>();
 
         return services;
     }

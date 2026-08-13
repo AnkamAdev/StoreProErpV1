@@ -447,6 +447,83 @@ namespace StoreProERP.Data.Migrations
                     b.ToTable("PurchaseDetails");
                 });
 
+            modelBuilder.Entity("StoreProERP.Data.Entities.PurchaseReturn", b =>
+                {
+                    b.Property<int>("PurchaseReturnId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PurchaseReturnId"));
+
+                    b.Property<int>("PurchaseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("ReturnDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReturnNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("PurchaseReturnId");
+
+                    b.HasIndex("PurchaseId");
+
+                    b.HasIndex("ReturnNo")
+                        .IsUnique();
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("PurchaseReturns");
+                });
+
+            modelBuilder.Entity("StoreProERP.Data.Entities.PurchaseReturnDetail", b =>
+                {
+                    b.Property<int>("PurchaseReturnDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PurchaseReturnDetailId"));
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PurchasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PurchaseReturnId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("PurchaseReturnDetailId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("PurchaseReturnId");
+
+                    b.ToTable("PurchaseReturnDetails");
+                });
+
             modelBuilder.Entity("StoreProERP.Data.Entities.SalesReturn", b =>
                 {
                     b.Property<int>("SalesReturnId")
@@ -812,6 +889,44 @@ namespace StoreProERP.Data.Migrations
                     b.Navigation("Purchase");
                 });
 
+            modelBuilder.Entity("StoreProERP.Data.Entities.PurchaseReturn", b =>
+                {
+                    b.HasOne("StoreProERP.Data.Entities.Purchase", "Purchase")
+                        .WithMany("PurchaseReturns")
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StoreProERP.Data.Entities.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Purchase");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("StoreProERP.Data.Entities.PurchaseReturnDetail", b =>
+                {
+                    b.HasOne("StoreProERP.Data.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StoreProERP.Data.Entities.PurchaseReturn", "PurchaseReturn")
+                        .WithMany("Details")
+                        .HasForeignKey("PurchaseReturnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("PurchaseReturn");
+                });
+
             modelBuilder.Entity("StoreProERP.Data.Entities.SalesReturn", b =>
                 {
                     b.HasOne("StoreProERP.Data.Entities.Customer", "Customer")
@@ -865,6 +980,13 @@ namespace StoreProERP.Data.Migrations
             modelBuilder.Entity("StoreProERP.Data.Entities.Purchase", b =>
                 {
                     b.Navigation("PurchaseDetails");
+
+                    b.Navigation("PurchaseReturns");
+                });
+
+            modelBuilder.Entity("StoreProERP.Data.Entities.PurchaseReturn", b =>
+                {
+                    b.Navigation("Details");
                 });
 
             modelBuilder.Entity("StoreProERP.Data.Entities.SalesReturn", b =>

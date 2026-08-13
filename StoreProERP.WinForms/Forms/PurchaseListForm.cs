@@ -21,9 +21,7 @@ namespace StoreProERP.Forms
 
         private readonly BindingSource _bindingSource = new();
         private bool _gridConfigured = false;
-        public PurchaseListForm(
-            IPurchaseService purchaseService,
-            ISupplierService supplierService)
+        public PurchaseListForm(  IPurchaseService purchaseService,  ISupplierService supplierService)
         {
             InitializeComponent();
 
@@ -71,7 +69,7 @@ namespace StoreProERP.Forms
             OpenSelectedPurchase();
         }
 
-        private async void btnCancelPurchase_Click(    object sender,    EventArgs e)
+        private async void btnCancelPurchase_Click(object sender, EventArgs e)
         {
             if (SelectedPurchaseId == 0)
             {
@@ -146,7 +144,7 @@ namespace StoreProERP.Forms
 
         private void ConfigureGrid()
         {
-          
+
             DataGridViewHelper.ApplyStandardSettings(dgvPurchases);
 
             dgvPurchases.AutoGenerateColumns = true;
@@ -209,7 +207,7 @@ namespace StoreProERP.Forms
                 return;
 
             ConfigureGridColumns();
-           
+
         }
 
         private void ConfigureGridColumns()
@@ -252,7 +250,7 @@ namespace StoreProERP.Forms
             if (e.RowIndex < 0)
                 return;
 
-             OpenSelectedPurchase();
+            OpenSelectedPurchase();
         }
 
         private void OpenSelectedPurchase()
@@ -284,7 +282,7 @@ namespace StoreProERP.Forms
             }
         }
 
-        private void dgvPurchases_SelectionChanged(    object sender,    EventArgs e)
+        private void dgvPurchases_SelectionChanged(object sender, EventArgs e)
         {
             if (dgvPurchases.CurrentRow == null)
                 return;
@@ -296,7 +294,7 @@ namespace StoreProERP.Forms
             btnCancelPurchase.Enabled = !cancelled;
         }
 
-        private void dgvPurchases_RowPrePaint(    object sender,    DataGridViewRowPrePaintEventArgs e)
+        private void dgvPurchases_RowPrePaint(object sender, DataGridViewRowPrePaintEventArgs e)
         {
             bool cancelled = Convert.ToBoolean(
                 dgvPurchases.Rows[e.RowIndex]
@@ -308,6 +306,34 @@ namespace StoreProERP.Forms
                 dgvPurchases.Rows[e.RowIndex]
                     .DefaultCellStyle.ForeColor = Color.Gray;
             }
+        }
+
+        private void OpenPurchaseReturn()
+        {
+            if (SelectedPurchaseId == 0)
+            {
+                MessageBoxHelper.ShowError(
+                    "Please select a purchase.");
+
+                return;
+            }
+
+            var form =
+                Program.AppHost!
+                    .Services
+                    .GetRequiredService<PurchaseReturnForm>();
+
+            form.InitializeForReturn(
+                SelectedPurchaseId);
+
+            form.MdiParent = MdiParent;
+
+            form.Show();
+        }
+
+        private void btnPurchaseReturn_Click(object sender, EventArgs e)
+        {
+            OpenPurchaseReturn();
         }
     }
 }

@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPurchaseService, PurchaseService>();
         services.AddScoped<ISaleService, SaleService>();
         services.AddScoped<ISalesReturnService, SalesReturnService>();
+        services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
 
         return services;
     }

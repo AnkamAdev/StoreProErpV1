@@ -378,5 +378,20 @@ namespace StoreProERP.Forms
 
             form.Show();
         }
+
+        private void salesInvoiceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void salesHistoryToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void purchaseHistoryToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

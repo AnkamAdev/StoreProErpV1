@@ -32,4 +32,7 @@ public class Purchase
 
     public ICollection<PurchaseDetail> PurchaseDetails { get; set; }
         = new List<PurchaseDetail>();
+
+    public ICollection<PurchaseReturn> PurchaseReturns
+    = new List<PurchaseReturn>();
 }

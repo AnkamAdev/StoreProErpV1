@@ -49,6 +49,7 @@
             grpGridArea = new GroupBox();
             dgvPurchases = new DataGridView();
             pnlFooterButtons = new Panel();
+            btnPurchaseReturn = new Button();
             btnView = new Button();
             btnCancelPurchase = new Button();
             btnPrint = new Button();
@@ -291,6 +292,7 @@
             // 
             // pnlFooterButtons
             // 
+            pnlFooterButtons.Controls.Add(btnPurchaseReturn);
             pnlFooterButtons.Controls.Add(btnView);
             pnlFooterButtons.Controls.Add(btnCancelPurchase);
             pnlFooterButtons.Controls.Add(btnPrint);
@@ -298,12 +300,22 @@
             pnlFooterButtons.Location = new Point(21, 757);
             pnlFooterButtons.Margin = new Padding(4, 5, 4, 5);
             pnlFooterButtons.Name = "pnlFooterButtons";
-            pnlFooterButtons.Size = new Size(1057, 75);
+            pnlFooterButtons.Size = new Size(1053, 75);
             pnlFooterButtons.TabIndex = 2;
+            // 
+            // btnPurchaseReturn
+            // 
+            btnPurchaseReturn.Location = new Point(814, 14);
+            btnPurchaseReturn.Name = "btnPurchaseReturn";
+            btnPurchaseReturn.Size = new Size(157, 50);
+            btnPurchaseReturn.TabIndex = 4;
+            btnPurchaseReturn.Text = "Purchase Return";
+            btnPurchaseReturn.UseVisualStyleBackColor = true;
+            btnPurchaseReturn.Click += btnPurchaseReturn_Click;
             // 
             // btnView
             // 
-            btnView.Location = new Point(229, 13);
+            btnView.Location = new Point(61, 14);
             btnView.Margin = new Padding(4, 5, 4, 5);
             btnView.Name = "btnView";
             btnView.Size = new Size(114, 50);
@@ -314,7 +326,7 @@
             // 
             // btnCancelPurchase
             // 
-            btnCancelPurchase.Location = new Point(357, 13);
+            btnCancelPurchase.Location = new Point(189, 14);
             btnCancelPurchase.Margin = new Padding(4, 5, 4, 5);
             btnCancelPurchase.Name = "btnCancelPurchase";
             btnCancelPurchase.Size = new Size(171, 50);
@@ -325,7 +337,7 @@
             // 
             // btnPrint
             // 
-            btnPrint.Location = new Point(543, 13);
+            btnPrint.Location = new Point(375, 14);
             btnPrint.Margin = new Padding(4, 5, 4, 5);
             btnPrint.Name = "btnPrint";
             btnPrint.Size = new Size(114, 50);
@@ -336,7 +348,7 @@
             // 
             // btnClose
             // 
-            btnClose.Location = new Point(671, 13);
+            btnClose.Location = new Point(503, 14);
             btnClose.Margin = new Padding(4, 5, 4, 5);
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(114, 50);
@@ -398,5 +410,6 @@
         private System.Windows.Forms.Button btnPrint;
         private System.Windows.Forms.Button btnClose;
         private Label lblRecordCount;
+        private Button btnPurchaseReturn;
     }
 }
