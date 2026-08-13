@@ -8,6 +8,7 @@ using StoreProERP.Services.Initialization;
 using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
 using StoreProERP.Services.Purchases;
+using StoreProERP.Services.Sales;
 
 namespace StoreProERP.Services.DependencyInjection;
 

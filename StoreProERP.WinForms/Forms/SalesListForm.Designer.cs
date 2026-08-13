@@ -50,7 +50,7 @@
             pnlActionButtons = new Panel();
             btnView = new Button();
             btnCancelSale = new Button();
-            btnPrint = new Button();
+            btnPrintInvoice = new Button();
             btnClose = new Button();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
@@ -263,6 +263,7 @@
             dgvSales.Size = new Size(934, 298);
             dgvSales.TabIndex = 1;
             dgvSales.CellDoubleClick += dgvSales_CellDoubleClick;
+            dgvSales.CellFormatting += dgvSales_CellFormatting;
             // 
             // lblRecordCount
             // 
@@ -279,7 +280,7 @@
             // 
             pnlActionButtons.Controls.Add(btnView);
             pnlActionButtons.Controls.Add(btnCancelSale);
-            pnlActionButtons.Controls.Add(btnPrint);
+            pnlActionButtons.Controls.Add(btnPrintInvoice);
             pnlActionButtons.Controls.Add(btnClose);
             pnlActionButtons.Location = new Point(18, 675);
             pnlActionButtons.Margin = new Padding(4, 5, 4, 5);
@@ -309,16 +310,16 @@
             btnCancelSale.UseVisualStyleBackColor = true;
             btnCancelSale.Click += btnCancelSale_Click;
             // 
-            // btnPrint
+            // btnPrintInvoice
             // 
-            btnPrint.Location = new Point(293, 13);
-            btnPrint.Margin = new Padding(4, 5, 4, 5);
-            btnPrint.Name = "btnPrint";
-            btnPrint.Size = new Size(121, 50);
-            btnPrint.TabIndex = 2;
-            btnPrint.Text = "Print";
-            btnPrint.UseVisualStyleBackColor = true;
-            btnPrint.Click += btnPrint_Click;
+            btnPrintInvoice.Location = new Point(293, 13);
+            btnPrintInvoice.Margin = new Padding(4, 5, 4, 5);
+            btnPrintInvoice.Name = "btnPrintInvoice";
+            btnPrintInvoice.Size = new Size(121, 50);
+            btnPrintInvoice.TabIndex = 2;
+            btnPrintInvoice.Text = "Print Invoice";
+            btnPrintInvoice.UseVisualStyleBackColor = true;
+            btnPrintInvoice.Click += btnPrintInvoice_Click;
             // 
             // btnClose
             // 
@@ -379,7 +380,7 @@
         private System.Windows.Forms.Panel pnlActionButtons;
         private System.Windows.Forms.Button btnView;
         private System.Windows.Forms.Button btnCancelSale;
-        private System.Windows.Forms.Button btnPrint;
+        private System.Windows.Forms.Button btnPrintInvoice;
         private System.Windows.Forms.Button btnClose;
     }
 }

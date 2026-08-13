@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StoreProERP.Data.Context;
 using StoreProERP.Services.Common;
+using StoreProERP.Services.DTOs;
+
+namespace StoreProERP.Services.Sales;
 
 public class SaleService : ISaleService
 {
@@ -41,17 +44,17 @@ public class SaleService : ISaleService
         return ServiceResult<string>.Ok(number);
     }
 
-    public async Task<ServiceResult> AddAsync(SaleDto dto)
+    public async Task<ServiceResult<int>> AddAsync(SaleDto dto)
     {
         await using var context =
-    await _contextFactory.CreateDbContextAsync();
+            await _contextFactory.CreateDbContextAsync();
 
         if (dto.Details == null || dto.Details.Count == 0)
-            return ServiceResult.Fail(
+            return ServiceResult<int>.Fail(
                 "Please add at least one product.");
 
         if (dto.CustomerId <= 0)
-            return ServiceResult.Fail(
+            return ServiceResult<int>.Fail(
                 "Please select a customer.");
 
         await using var transaction =
@@ -91,7 +94,7 @@ public class SaleService : ISaleService
                 {
                     await transaction.RollbackAsync();
 
-                    return ServiceResult.Fail(
+                    return ServiceResult<int>.Fail(
                         $"Product {item.ProductId} not found.");
                 }
 
@@ -99,7 +102,7 @@ public class SaleService : ISaleService
                 {
                     await transaction.RollbackAsync();
 
-                    return ServiceResult.Fail(
+                    return ServiceResult<int>.Fail(
                         $"Insufficient stock for " +
                         $"{product.ProductName}.");
                 }
@@ -122,14 +125,15 @@ public class SaleService : ISaleService
 
             await transaction.CommitAsync();
 
-            return ServiceResult.Ok(
+            return ServiceResult<int>.Ok(
+                sale.SaleId,
                 "Sale saved successfully.");
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
 
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult<int>.Fail(ex.Message);
         }
     }
     public async Task<ServiceResult<List<SaleDto>>> GetAllAsync()
@@ -350,6 +354,76 @@ public class SaleService : ISaleService
             await transaction.RollbackAsync();
 
             return ServiceResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<ServiceResult<InvoiceDto>> GetInvoiceAsync(int saleId)
+    {
+        try
+        {
+            await using var context =
+    await _contextFactory.CreateDbContextAsync();
+
+            var sale = await context.Sales
+                .Include(x => x.Customer)
+                .Include(x => x.Details)
+                    .ThenInclude(x => x.Product)
+                        .ThenInclude(x => x.Unit)
+                .FirstOrDefaultAsync(x => x.SaleId == saleId);
+
+            if (sale == null)
+            {
+                return ServiceResult<InvoiceDto>
+                    .Fail("Sale not found.");
+            }
+
+            if (sale.IsCancelled)
+            {
+                return ServiceResult<InvoiceDto>
+                    .Fail("Cannot print an invoice for a cancelled sale.");
+            }
+
+            InvoiceDto invoice = new()
+            {
+                CompanyName = "STOREPRO ERP",
+
+                CompanyAddress = "Vijayawada, Andhra Pradesh",
+
+                InvoiceNo = sale.SaleNo,
+
+                InvoiceDate = sale.SaleDate,
+
+                CustomerName = sale.Customer?.CustomerName
+                               ?? "Cash Customer",
+
+                GrandTotal = sale.TotalAmount
+            };
+
+            foreach (var detail in sale.Details)
+            {
+                invoice.Items.Add(new InvoiceItemDto
+                {
+                    ProductCode = detail.Product.ProductCode,
+
+                    ProductName = detail.Product.ProductName,
+
+                    UnitName = detail.Product.Unit?.UnitName
+                               ?? string.Empty,
+
+                    Quantity = detail.Quantity,
+
+                    Rate = detail.SellingPrice,
+
+                    Amount = detail.LineTotal
+                });
+            }
+
+            return ServiceResult<InvoiceDto>.Ok(invoice);
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<InvoiceDto>
+                .Fail(ex.Message);
         }
     }
 }

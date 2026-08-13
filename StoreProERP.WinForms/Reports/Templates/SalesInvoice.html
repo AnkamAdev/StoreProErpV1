@@ -1,0 +1,346 @@
+﻿<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+
+    <title>Sales Invoice</title>
+
+    <style>
+
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+            background: white;
+            font-size: 13px;
+        }
+
+        .invoice {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Company Header */
+
+        .company-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .company-name {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .company-address {
+            margin-top: 5px;
+            color: #555;
+            font-size: 13px;
+        }
+
+        /* Invoice Title */
+
+        .invoice-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px 0;
+            border-top: 2px solid #222;
+            border-bottom: 2px solid #222;
+            padding: 8px 0;
+        }
+
+        /* Invoice Information */
+
+        .invoice-info {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+            .invoice-info td {
+                padding: 4px 0;
+                vertical-align: top;
+            }
+
+        .label {
+            font-weight: bold;
+            width: 120px;
+        }
+
+        /* Items Table */
+
+        .items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+            .items th {
+                border: 1px solid #444;
+                padding: 8px;
+                background: #eeeeee;
+                font-weight: bold;
+                text-align: center;
+            }
+
+            .items td {
+                border: 1px solid #777;
+                padding: 7px;
+            }
+
+        .code {
+            width: 100px;
+        }
+
+        .product {
+            text-align: left;
+        }
+
+        .unit {
+            width: 70px;
+            text-align: center;
+        }
+
+        .qty {
+            width: 70px;
+            text-align: right;
+        }
+
+        .rate {
+            width: 100px;
+            text-align: right;
+        }
+
+        .amount {
+            width: 120px;
+            text-align: right;
+        }
+
+        /* Total */
+
+        .total-section {
+            margin-top: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .total-table {
+            border-collapse: collapse;
+            width: 280px;
+        }
+
+            .total-table td {
+                padding: 7px;
+                border-bottom: 1px solid #ccc;
+            }
+
+        .total-label {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .grand-total {
+            font-size: 17px;
+            font-weight: bold;
+            border-top: 2px solid #222 !important;
+            border-bottom: 2px solid #222 !important;
+        }
+
+        /* Footer */
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #555;
+            font-size: 12px;
+        }
+
+        .thank-you {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* Printing */
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .invoice {
+                max-width: none;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="invoice">
+
+        <!-- Company -->
+
+        <div class="company-header">
+
+            <div class="company-name">
+                {{CompanyName}}
+            </div>
+
+            <div class="company-address">
+                {{CompanyAddress}}
+            </div>
+
+        </div>
+
+
+        <!-- Invoice Title -->
+
+        <div class="invoice-title">
+            SALES INVOICE
+        </div>
+
+
+        <!-- Invoice Information -->
+
+        <table class="invoice-info">
+
+            <tr>
+
+                <td class="label">
+                    Invoice No :
+                </td>
+
+                <td>
+                    {{InvoiceNo}}
+                </td>
+
+                <td class="label">
+                    Invoice Date :
+                </td>
+
+                <td>
+                    {{InvoiceDate}}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td class="label">
+                    Customer :
+                </td>
+
+                <td colspan="3">
+                    {{CustomerName}}
+                </td>
+
+            </tr>
+
+        </table>
+
+
+        <!-- Items -->
+
+        <table class="items">
+
+            <thead>
+
+                <tr>
+
+                    <th class="code">
+                        Code
+                    </th>
+
+                    <th class="product">
+                        Product
+                    </th>
+
+                    <th class="unit">
+                        Unit
+                    </th>
+
+                    <th class="qty">
+                        Qty
+                    </th>
+
+                    <th class="rate">
+                        Rate
+                    </th>
+
+                    <th class="amount">
+                        Amount
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {{Items}}
+
+            </tbody>
+
+        </table>
+
+
+        <!-- Total -->
+
+        <div class="total-section">
+
+            <table class="total-table">
+
+                <tr>
+
+                    <td class="total-label">
+                        Grand Total
+                    </td>
+
+                    <td class="grand-total">
+                        ₹ {{GrandTotal}}
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- Footer -->
+
+        <div class="footer">
+
+            <div class="thank-you">
+                Thank You For Your Business!
+            </div>
+
+            <div>
+                This is a computer generated invoice.
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

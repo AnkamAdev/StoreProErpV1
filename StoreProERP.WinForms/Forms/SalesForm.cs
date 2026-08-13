@@ -1,7 +1,9 @@
 ﻿using StoreProERP.Helpers;
+using StoreProERP.Reports.Viewers;
 using StoreProERP.Services.Customers;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Products;
+using StoreProERP.Services.Sales;
 using StoreProERP.Shared.Enums;
 using System;
 using System.Collections.Generic;
@@ -422,8 +424,8 @@ namespace StoreProERP.Forms
         }
 
         private async void btnSave_Click(
-    object sender,
-    EventArgs e)
+            object sender,
+            EventArgs e)
         {
             if (!ValidateForm())
                 return;
@@ -442,8 +444,17 @@ namespace StoreProERP.Forms
                 return;
             }
 
+            int saleId = result.Data;
+
             MessageBoxHelper.ShowSuccess(
                 result.Message);
+
+            var invoiceViewer =
+                new InvoiceViewerForm(
+                    _saleService,
+                    saleId);
+
+            invoiceViewer.ShowDialog();
 
             await ResetForm();
         }

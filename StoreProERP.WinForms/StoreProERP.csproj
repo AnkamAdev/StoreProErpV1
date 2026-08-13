@@ -9,13 +9,23 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Reports\Models\InvoiceDto.cs" />
+    <Compile Remove="Reports\Models\InvoiceItemDto.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="appsettings.json" />
+    <None Remove="Reports\Templates\SalesInvoice.html" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Reports\Templates\SalesInvoice.html" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,7 +38,7 @@
     <Folder Include="Controls\" />
     <Folder Include="Models\" />
     <Folder Include="Images\" />
-    <Folder Include="Reports\" />
+    <Folder Include="Reports\Models\" />
     <Folder Include="Resources\" />
   </ItemGroup>
 
@@ -41,6 +51,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 

@@ -1,7 +1,9 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StoreProERP.Helpers;
+using StoreProERP.Reports.Viewers;
 using StoreProERP.Services.Customers;
 using StoreProERP.Services.DTOs;
+using StoreProERP.Services.Sales;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -278,5 +280,68 @@ namespace StoreProERP.Forms
         {
 
         }
+
+
+        private void btnPrintInvoice_Click(
+    object sender,
+    EventArgs e)
+        {
+            if (SelectedSaleId == 0)
+            {
+                MessageBox.Show(
+                    "Please select a sale first.",
+                    "Print Invoice",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            var saleService =
+                Program.AppHost!
+                    .Services
+                    .GetRequiredService<ISaleService>();
+
+            var invoiceViewer =
+                new InvoiceViewerForm(
+                    saleService,
+                    SelectedSaleId);
+
+            invoiceViewer.MdiParent = MdiParent;
+
+            invoiceViewer.Show();
+        }
+
+        private void dgvSales_CellFormatting(
+            object sender,
+            DataGridViewCellFormattingEventArgs e)
+        {
+            
+        }
+
+        private void UpdatePrintInvoiceButton()
+        {
+            if (SelectedSaleId == 0)
+            {
+                btnPrintInvoice.Enabled = false;
+                return;
+            }
+
+            if (dgvSales.CurrentRow == null)
+            {
+                btnPrintInvoice.Enabled = false;
+                return;
+            }
+
+            object? value =
+                dgvSales.CurrentRow.Cells[
+                    nameof(SaleDto.IsCancelled)].Value;
+
+            bool isCancelled =
+                value is bool cancelled && cancelled;
+
+            btnPrintInvoice.Enabled = !isCancelled;
+        }
     }
+
 }

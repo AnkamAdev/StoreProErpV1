@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StoreProERP.Forms.Master;
 using StoreProERP.Infrastructure.Session;
+using StoreProERP.Reports.Viewers;
+using StoreProERP.Services.Sales;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -341,13 +343,40 @@ namespace StoreProERP.Forms
 
         private void restoreDataToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            using var scope =  Program.AppHost.Services.CreateScope();
+            using var scope = Program.AppHost.Services.CreateScope();
 
             var form =
                 scope.ServiceProvider
                      .GetRequiredService<RestoreDatabaseForm>();
 
             form.ShowDialog(this);
+        }
+
+        private void testInvoiceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var saleService =
+    Program.AppHost!
+        .Services
+        .GetRequiredService<ISaleService>();
+
+            var form =
+                new InvoiceViewerForm(
+                    saleService,
+                    1);
+
+            form.ShowDialog();
+        }
+
+        private void stockOverviewToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var form =
+        Program.AppHost!
+            .Services
+            .GetRequiredService<StockOverviewForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
         }
     }
 }
