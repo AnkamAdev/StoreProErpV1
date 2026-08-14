@@ -188,8 +188,7 @@ public class PurchaseReturnService
             PurchaseReturnDto>.Ok(dto);
     }
 
-    public async Task<ServiceResult<int>>
-        AddAsync(PurchaseReturnDto dto)
+    public async Task<ServiceResult<int>> AddAsync(PurchaseReturnDto dto)
     {
         if (dto.Details == null ||
             dto.Details.Count == 0)
@@ -477,14 +476,10 @@ public class PurchaseReturnService
         }
     }
 
-    public async Task<
-        ServiceResult<PurchaseReturnDto>>
-        GetByIdAsync(
-            int purchaseReturnId)
+    public async Task<ServiceResult<PurchaseReturnDto>>  GetByIdAsync( int purchaseReturnId)
     {
         await using var context =
-            await _contextFactory
-                .CreateDbContextAsync();
+            await _contextFactory.CreateDbContextAsync();
 
         var purchaseReturn =
             await context.PurchaseReturns
@@ -509,11 +504,9 @@ public class PurchaseReturnService
                 PurchaseReturnId =
                     purchaseReturn.PurchaseReturnId,
 
-                ReturnNo =
-                    purchaseReturn.ReturnNo,
+                ReturnNo =  purchaseReturn.ReturnNo,
 
-                ReturnDate =
-                    purchaseReturn.ReturnDate,
+                ReturnDate = purchaseReturn.ReturnDate,
 
                 PurchaseId =
                     purchaseReturn.PurchaseId,

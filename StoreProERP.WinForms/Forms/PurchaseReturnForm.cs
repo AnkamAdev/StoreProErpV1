@@ -20,6 +20,10 @@ namespace StoreProERP.Forms
 
         private int _purchaseId;
 
+        private int _purchaseReturnId;
+
+        private bool _isViewMode;
+
         private PurchaseReturnDto? _purchaseReturn;
 
 
@@ -30,19 +34,49 @@ namespace StoreProERP.Forms
             _purchaseReturnService =   purchaseReturnService;
         }
 
-        public void InitializeForReturn(    int purchaseId)
+        public void InitializeForReturn(int purchaseId)
         {
             _purchaseId = purchaseId;
+
+            _purchaseReturnId = 0;
+
+            _isViewMode = false;
         }
+
+        public void InitializeForView(    int purchaseReturnId)
+        {
+            _purchaseReturnId = purchaseReturnId;
+
+            _purchaseId = 0;
+
+            _isViewMode = true;
+        }
+
 
         private async void PurchaseReturnForm_Load(    object sender,    EventArgs e)
         {
+            if (_isViewMode)
+            {
+                if (_purchaseReturnId <= 0)
+                {
+                    MessageBoxHelper.ShowError(
+                        "Invalid purchase return.");
+
+                    BeginInvoke(new Action(Close));
+                    return;
+                }
+
+                await LoadReturnForViewAsync();
+
+                return;
+            }
+
             if (_purchaseId <= 0)
             {
                 MessageBoxHelper.ShowError(
                     "Invalid purchase.");
 
-                Close();
+                BeginInvoke(new Action(Close));
                 return;
             }
 
@@ -403,6 +437,74 @@ namespace StoreProERP.Forms
         private void btnClose_Click(    object sender,    EventArgs e)
         {
             Close();
+        }
+
+
+        private async Task LoadReturnForViewAsync()
+        {
+            var result =
+                await _purchaseReturnService
+                    .GetByIdAsync(_purchaseReturnId);
+
+            if (!result.Success)
+            {
+                MessageBoxHelper.ShowError(
+                    result.Message);
+
+                BeginInvoke(new Action(Close));
+
+                return;
+            }
+
+            _purchaseReturn = result.Data;
+
+            if (_purchaseReturn == null)
+            {
+                MessageBoxHelper.ShowError(
+                    "Purchase return not found.");
+
+                BeginInvoke(new Action(Close));
+
+                return;
+            }
+
+            PopulateViewMode();
+
+            ConfigureGrid();
+
+            LoadDetails();
+
+            CalculateTotal();
+        }
+
+        private void PopulateViewMode()
+        {
+            if (_purchaseReturn == null)
+                return;
+
+            lblReturnNo.Text =
+                _purchaseReturn.ReturnNo;
+
+            lblPurchaseNo.Text =
+                _purchaseReturn.PurchaseNo;
+
+            lblSupplier.Text =
+                _purchaseReturn.SupplierName;
+
+            lblReturnDate.Text =
+                _purchaseReturn.ReturnDate
+                    .ToString("dd-MM-yyyy");
+
+            txtRemarks.Text =
+                _purchaseReturn.Remarks ?? string.Empty;
+
+            txtRemarks.ReadOnly = true;
+
+            dgvReturnDetails.ReadOnly = true;
+
+            btnSave.Visible = false;
+
+            btnClose.Text = "Close";
         }
 
     }

@@ -11,18 +11,13 @@ namespace StoreProERP.Services.Interfaces;
 
 public interface IPurchaseReturnService
 {
-    Task<ServiceResult<string>>
-        GenerateReturnNumberAsync();
+    Task<ServiceResult<string>>   GenerateReturnNumberAsync();
 
-    Task<ServiceResult<PurchaseReturnDto>>
-        GetPurchaseForReturnAsync(int purchaseId);
+    Task<ServiceResult<PurchaseReturnDto>>   GetPurchaseForReturnAsync(int purchaseId);
 
-    Task<ServiceResult<int>>
-        AddAsync(PurchaseReturnDto dto);
+    Task<ServiceResult<int>>  AddAsync(PurchaseReturnDto dto);
 
-    Task<ServiceResult<PurchaseReturnDto>>
-        GetByIdAsync(int purchaseReturnId);
+    Task<ServiceResult<PurchaseReturnDto>>    GetByIdAsync(int purchaseReturnId);
 
-    Task<ServiceResult<List<PurchaseReturnDto>>
-        > GetAllAsync();
+    Task<ServiceResult<List<PurchaseReturnDto>> > GetAllAsync();
 }

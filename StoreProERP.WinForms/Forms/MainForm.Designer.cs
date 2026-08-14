@@ -91,6 +91,7 @@
             lblDatabase = new ToolStripStatusLabel();
             lblStatus = new ToolStripStatusLabel();
             tmrClock = new System.Windows.Forms.Timer(components);
+            purchaseReturnListToolStripMenuItem = new ToolStripMenuItem();
             menuMain.SuspendLayout();
             toolMain.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -198,31 +199,31 @@
             // stockEntryToolStripMenuItem
             // 
             stockEntryToolStripMenuItem.Name = "stockEntryToolStripMenuItem";
-            stockEntryToolStripMenuItem.Size = new Size(270, 34);
+            stockEntryToolStripMenuItem.Size = new Size(254, 34);
             stockEntryToolStripMenuItem.Text = "Stock Entry";
             // 
             // stockAdjustmentToolStripMenuItem
             // 
             stockAdjustmentToolStripMenuItem.Name = "stockAdjustmentToolStripMenuItem";
-            stockAdjustmentToolStripMenuItem.Size = new Size(270, 34);
+            stockAdjustmentToolStripMenuItem.Size = new Size(254, 34);
             stockAdjustmentToolStripMenuItem.Text = "Stock Adjustment";
             // 
             // stockTransferToolStripMenuItem
             // 
             stockTransferToolStripMenuItem.Name = "stockTransferToolStripMenuItem";
-            stockTransferToolStripMenuItem.Size = new Size(270, 34);
+            stockTransferToolStripMenuItem.Size = new Size(254, 34);
             stockTransferToolStripMenuItem.Text = "Stock Transfer";
             // 
             // currentStockToolStripMenuItem
             // 
             currentStockToolStripMenuItem.Name = "currentStockToolStripMenuItem";
-            currentStockToolStripMenuItem.Size = new Size(270, 34);
+            currentStockToolStripMenuItem.Size = new Size(254, 34);
             currentStockToolStripMenuItem.Text = "Current Stock";
             // 
             // stockOverviewToolStripMenuItem
             // 
             stockOverviewToolStripMenuItem.Name = "stockOverviewToolStripMenuItem";
-            stockOverviewToolStripMenuItem.Size = new Size(270, 34);
+            stockOverviewToolStripMenuItem.Size = new Size(254, 34);
             stockOverviewToolStripMenuItem.Text = "Stock Overview";
             stockOverviewToolStripMenuItem.Click += stockOverviewToolStripMenuItem_Click;
             // 
@@ -236,33 +237,33 @@
             // salesInvoiceToolStripMenuItem
             // 
             salesInvoiceToolStripMenuItem.Name = "salesInvoiceToolStripMenuItem";
-            salesInvoiceToolStripMenuItem.Size = new Size(270, 34);
+            salesInvoiceToolStripMenuItem.Size = new Size(216, 34);
             salesInvoiceToolStripMenuItem.Text = "Sales Invoice";
             salesInvoiceToolStripMenuItem.Click += salesInvoiceToolStripMenuItem_Click;
             // 
             // salesReturnToolStripMenuItem
             // 
             salesReturnToolStripMenuItem.Name = "salesReturnToolStripMenuItem";
-            salesReturnToolStripMenuItem.Size = new Size(270, 34);
+            salesReturnToolStripMenuItem.Size = new Size(216, 34);
             salesReturnToolStripMenuItem.Text = "Sales Return";
             // 
             // salesHistoryToolStripMenuItem
             // 
             salesHistoryToolStripMenuItem.Name = "salesHistoryToolStripMenuItem";
-            salesHistoryToolStripMenuItem.Size = new Size(270, 34);
+            salesHistoryToolStripMenuItem.Size = new Size(216, 34);
             salesHistoryToolStripMenuItem.Text = "Sales History";
             salesHistoryToolStripMenuItem.Click += salesHistoryToolStripMenuItem_Click;
             // 
             // testInvoiceToolStripMenuItem
             // 
             testInvoiceToolStripMenuItem.Name = "testInvoiceToolStripMenuItem";
-            testInvoiceToolStripMenuItem.Size = new Size(270, 34);
+            testInvoiceToolStripMenuItem.Size = new Size(216, 34);
             testInvoiceToolStripMenuItem.Text = "testInvoice";
             testInvoiceToolStripMenuItem.Click += testInvoiceToolStripMenuItem_Click;
             // 
             // purchaseToolStripMenuItem
             // 
-            purchaseToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { purchaseInvoiceToolStripMenuItem, purchaseReturnToolStripMenuItem, purchaseHistoryToolStripMenuItem });
+            purchaseToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { purchaseInvoiceToolStripMenuItem, purchaseReturnToolStripMenuItem, purchaseHistoryToolStripMenuItem, purchaseReturnListToolStripMenuItem });
             purchaseToolStripMenuItem.Name = "purchaseToolStripMenuItem";
             purchaseToolStripMenuItem.Size = new Size(98, 29);
             purchaseToolStripMenuItem.Text = "Purchase";
@@ -270,20 +271,20 @@
             // purchaseInvoiceToolStripMenuItem
             // 
             purchaseInvoiceToolStripMenuItem.Name = "purchaseInvoiceToolStripMenuItem";
-            purchaseInvoiceToolStripMenuItem.Size = new Size(270, 34);
+            purchaseInvoiceToolStripMenuItem.Size = new Size(271, 34);
             purchaseInvoiceToolStripMenuItem.Text = "Purchase Invoice";
             purchaseInvoiceToolStripMenuItem.Click += purchaseInvoiceToolStripMenuItem_Click;
             // 
             // purchaseReturnToolStripMenuItem
             // 
             purchaseReturnToolStripMenuItem.Name = "purchaseReturnToolStripMenuItem";
-            purchaseReturnToolStripMenuItem.Size = new Size(270, 34);
+            purchaseReturnToolStripMenuItem.Size = new Size(271, 34);
             purchaseReturnToolStripMenuItem.Text = "Purchase Return";
             // 
             // purchaseHistoryToolStripMenuItem
             // 
             purchaseHistoryToolStripMenuItem.Name = "purchaseHistoryToolStripMenuItem";
-            purchaseHistoryToolStripMenuItem.Size = new Size(270, 34);
+            purchaseHistoryToolStripMenuItem.Size = new Size(271, 34);
             purchaseHistoryToolStripMenuItem.Text = "Purchase History";
             purchaseHistoryToolStripMenuItem.Click += purchaseHistoryToolStripMenuItem_Click;
             // 
@@ -351,6 +352,7 @@
             settingsToolStripMenuItem1.Name = "settingsToolStripMenuItem1";
             settingsToolStripMenuItem1.Size = new Size(290, 34);
             settingsToolStripMenuItem1.Text = "Settings";
+            settingsToolStripMenuItem1.Click += settingsToolStripMenuItem1_Click;
             // 
             // companyInformationToolStripMenuItem
             // 
@@ -528,6 +530,13 @@
             tmrClock.Interval = 1000;
             tmrClock.Tick += tmrClock_Tick;
             // 
+            // purchaseReturnListToolStripMenuItem
+            // 
+            purchaseReturnListToolStripMenuItem.Name = "purchaseReturnListToolStripMenuItem";
+            purchaseReturnListToolStripMenuItem.Size = new Size(279, 34);
+            purchaseReturnListToolStripMenuItem.Text = "Purchase Returns List";
+            purchaseReturnListToolStripMenuItem.Click += purchaseReturnListToolStripMenuItem_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
@@ -614,5 +623,6 @@
         private ToolStripMenuItem databaseConnectionToolStripMenuItem;
         private ToolStripMenuItem testInvoiceToolStripMenuItem;
         private ToolStripMenuItem stockOverviewToolStripMenuItem;
+        private ToolStripMenuItem purchaseReturnListToolStripMenuItem;
     }
 }

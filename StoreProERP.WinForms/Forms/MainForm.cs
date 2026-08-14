@@ -393,5 +393,21 @@ namespace StoreProERP.Forms
         {
 
         }
+
+        private void settingsToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void purchaseReturnListToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var form =   Program.AppHost!
+                    .Services
+                    .GetRequiredService<
+                        PurchaseReturnsListForm>();
+
+                        form.MdiParent = this;
+                        form.Show();
+        }
     }
 }
