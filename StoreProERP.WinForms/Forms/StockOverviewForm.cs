@@ -18,115 +18,127 @@ namespace StoreProERP.Forms
         private readonly IProductService _productService;
 
         private List<ProductDto> _allProducts = new();
+
+        private List<ProductDto> _products = new();
+
         public StockOverviewForm(
             IProductService productService)
         {
             InitializeComponent();
 
             _productService = productService;
-
-            dgvStock.AutoGenerateColumns = true;
-
-        }
-
-        private async void StockOverviewForm_Load(object sender, EventArgs e)
-        {
-            await LoadStockAsync();
         }
 
         private async Task LoadStockAsync()
         {
-            try
-            {
-                var result =
-                    await _productService.GetAllAsync();
+            var result =
+                await _productService.GetAllAsync();
 
-                if (!result.Success)
-                {
-                    MessageBoxHelper.ShowError(
-                        result.Message);
-
-                    return;
-                }
-
-                _allProducts =
-                    result.Data ?? new List<ProductDto>();
-
-                ApplySearch();
-            }
-            catch (Exception ex)
+            if (!result.Success)
             {
                 MessageBoxHelper.ShowError(
-                    ex.Message);
+                    result.Message);
+
+                return;
             }
+
+            _products =
+                result.Data.ToList();
+
+            dgvStockOverview.DataSource = _products;
+
+            ConfigureGrid();
+            ApplyStockStatus();
+            UpdateRecordCount();
         }
 
         private void ConfigureGrid()
         {
             DataGridViewHelper.ApplyStandardSettings(
-                dgvStock);
+                dgvStockOverview);
 
-            if (dgvStock.Columns.Count == 0)
+            if (dgvStockOverview.Columns.Count == 0)
                 return;
 
-            dgvStock.Columns[nameof(ProductDto.ProductId)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.ProductId)]
                 .Visible = false;
 
-            dgvStock.Columns[nameof(ProductDto.CategoryId)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.CategoryId)]
                 .Visible = false;
 
-            dgvStock.Columns[nameof(ProductDto.BrandId)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.BrandId)]
                 .Visible = false;
 
-            dgvStock.Columns[nameof(ProductDto.UnitId)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.UnitId)]
                 .Visible = false;
 
-            dgvStock.Columns[nameof(ProductDto.ProductCode)]
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.Barcode)]
+                .Visible = false;
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.PurchasePrice)]
+                .Visible = false;
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.SellingPrice)]
+                .Visible = false;
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.Description)]
+                .Visible = false;
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.ImagePath)]
+                .Visible = false;
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.IsActive)]
+                .Visible = false;
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.ProductCode)]
                 .HeaderText = "Code";
 
-            dgvStock.Columns[nameof(ProductDto.ProductName)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.ProductName)]
                 .HeaderText = "Product";
 
-            dgvStock.Columns[nameof(ProductDto.UnitName)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.CategoryName)]
+                .HeaderText = "Category";
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.BrandName)]
+                .HeaderText = "Brand";
+
+            dgvStockOverview.Columns[
+                nameof(ProductDto.UnitName)]
                 .HeaderText = "Unit";
 
-            dgvStock.Columns[nameof(ProductDto.OpeningStock)]
-                .HeaderText = "Opening Stock";
-
-            dgvStock.Columns[nameof(ProductDto.CurrentStock)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.CurrentStock)]
                 .HeaderText = "Current Stock";
 
-            dgvStock.Columns[nameof(ProductDto.ReorderLevel)]
+            dgvStockOverview.Columns[
+                nameof(ProductDto.ReorderLevel)]
                 .HeaderText = "Reorder Level";
 
-            dgvStock.Columns[nameof(ProductDto.CategoryName)]
+            // Hide fields that aren't relevant to this screen
+            dgvStockOverview.Columns[
+                nameof(ProductDto.OpeningStock)]
                 .Visible = false;
 
-            dgvStock.Columns[nameof(ProductDto.BrandName)]
-                .Visible = false;
+            if (!dgvStockOverview.Columns.Contains("StockStatus"))
+            {
+                dgvStockOverview.Columns.Add("StockStatus", "Status");
+            }
 
-            dgvStock.Columns[nameof(ProductDto.Barcode)]
-                .Visible = false;
-
-            dgvStock.Columns[nameof(ProductDto.PurchasePrice)]
-                .Visible = false;
-
-            dgvStock.Columns[nameof(ProductDto.SellingPrice)]
-                .Visible = false;
-
-            dgvStock.Columns[nameof(ProductDto.Description)]
-                .Visible = false;
-
-            dgvStock.Columns[nameof(ProductDto.ImagePath)]
-                .Visible = false;
-
-            dgvStock.Columns[nameof(ProductDto.IsActive)]
-                .Visible = false;
-        }
-
-        private void txtSearch_TextChanged(object sender, EventArgs e)
-        {
-            ApplySearch();
         }
 
         private void ApplySearch()
@@ -134,48 +146,69 @@ namespace StoreProERP.Forms
             string search =
                 txtSearch.Text.Trim();
 
-            List<ProductDto> filteredProducts;
-
             if (string.IsNullOrWhiteSpace(search))
             {
-                filteredProducts =
-                    _allProducts.ToList();
-            }
-            else
-            {
-                filteredProducts =
-                    _allProducts
-                        .Where(x =>
-                            x.ProductCode.Contains(
-                                search,
-                                StringComparison.OrdinalIgnoreCase)
-                            ||
-                            x.ProductName.Contains(
-                                search,
-                                StringComparison.OrdinalIgnoreCase))
-                        .ToList();
+                dgvStockOverview.DataSource =
+                    _products;
+
+                ConfigureGrid();
+                ApplyStockStatus();
+                UpdateRecordCount();
+
+                return;
             }
 
-            dgvStock.DataSource = null;
-            dgvStock.DataSource = filteredProducts;
+            var filtered =
+                _products
+                    .Where(x =>
+                        x.ProductCode.Contains(
+                            search,
+                            StringComparison.OrdinalIgnoreCase)
+                        ||
+                        x.ProductName.Contains(
+                            search,
+                            StringComparison.OrdinalIgnoreCase)
+                        ||
+                        x.CategoryName.Contains(
+                            search,
+                            StringComparison.OrdinalIgnoreCase)
+                        ||
+                        x.BrandName.Contains(
+                            search,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+            dgvStockOverview.DataSource =
+                filtered;
 
             ConfigureGrid();
-            UpdateSummary();
+            ApplyStockStatus();
+            UpdateRecordCount();
         }
 
-        private async void btnRefresh_Click(    object? sender,    EventArgs e)
+
+        private void UpdateRecordCount()
         {
-            await LoadStockAsync();
+            lblRecordCount.Text =
+                $"Total Products: " +
+                $"{dgvStockOverview.Rows.Count}";
         }
 
-        private void UpdateSummary()
+        private string GetStockStatus(    decimal currentStock,    decimal reorderLevel)
         {
-            int totalProducts =
-                dgvStock.Rows.Count;
+            if (currentStock <= 0)
+                return "Out of Stock";
 
-            int lowStockCount = 0;
+            if (currentStock <= reorderLevel)
+                return "Reorder";
 
-            foreach (DataGridViewRow row in dgvStock.Rows)
+            return "In Stock";
+        }
+
+        private void ApplyStockStatus()
+        {
+            foreach (DataGridViewRow row
+                in dgvStockOverview.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -184,63 +217,97 @@ namespace StoreProERP.Forms
                     Convert.ToDecimal(
                         row.Cells[
                             nameof(ProductDto.CurrentStock)]
-                        .Value);
+                            .Value);
 
                 decimal reorderLevel =
                     Convert.ToDecimal(
                         row.Cells[
                             nameof(ProductDto.ReorderLevel)]
-                        .Value);
+                            .Value);
 
-                if (currentStock <= reorderLevel)
-                    lowStockCount++;
+                row.Cells["StockStatus"].Value =
+                    GetStockStatus(
+                        currentStock,
+                        reorderLevel);
             }
-
-            lblProductCount.Text =
-                $"Products: {totalProducts}";
-
-            lblLowStock.Text =
-                $"Low Stock: {lowStockCount}";
         }
 
-        private void dgvStock_CellFormatting(    object? sender,    DataGridViewCellFormattingEventArgs e)
+        private async void StockOverviewForm_Load(object sender, EventArgs e)
+        {
+            await LoadStockAsync();
+        }
+
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            ApplySearch();
+        }
+
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            txtSearch.Clear();
+
+            ApplySearch();
+        }
+
+
+        private async void btnRefresh_Click(object sender, EventArgs e)
+        {
+            await LoadStockAsync();
+
+            ApplySearch();
+        }
+
+        /// <summary>
+        /// //////
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param> 
+
+
+        private void dgvStockOverview_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
 
-            if (dgvStock.Rows[e.RowIndex].IsNewRow)
+            if (dgvStockOverview.Rows[e.RowIndex].IsNewRow)
                 return;
 
-            if (!dgvStock.Columns.Contains(
+            if (!dgvStockOverview.Columns.Contains(
                 nameof(ProductDto.CurrentStock)))
                 return;
 
-            if (!dgvStock.Columns.Contains(
+            if (!dgvStockOverview.Columns.Contains(
                 nameof(ProductDto.ReorderLevel)))
                 return;
 
             decimal currentStock =
                 Convert.ToDecimal(
-                    dgvStock.Rows[e.RowIndex]
+                    dgvStockOverview.Rows[e.RowIndex]
                         .Cells[
                             nameof(ProductDto.CurrentStock)]
                         .Value);
 
             decimal reorderLevel =
                 Convert.ToDecimal(
-                    dgvStock.Rows[e.RowIndex]
+                    dgvStockOverview.Rows[e.RowIndex]
                         .Cells[
                             nameof(ProductDto.ReorderLevel)]
                         .Value);
 
             if (currentStock <= reorderLevel)
             {
-                dgvStock.Rows[e.RowIndex]
+                dgvStockOverview.Rows[e.RowIndex]
                     .DefaultCellStyle.Font =
                     new Font(
-                        dgvStock.Font,
+                        dgvStockOverview.Font,
                         FontStyle.Bold);
             }
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            ApplySearch();
         }
     }
 }
