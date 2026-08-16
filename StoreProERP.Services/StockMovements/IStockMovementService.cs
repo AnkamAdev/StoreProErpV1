@@ -18,4 +18,5 @@ public interface IStockMovementService
 
     Task<ServiceResult<StockMovementDto>> GetByIdAsync(
         int stockMovementId);
+
 }

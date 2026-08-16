@@ -410,8 +410,8 @@ namespace StoreProERP.Forms
             form.Show();
         }
 
-        
-        private void salesReturnsListToolStripMenuItem_Click(    object sender,    EventArgs e)
+
+        private void salesReturnsListToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var form =
                 Program.AppHost!
@@ -424,5 +424,22 @@ namespace StoreProERP.Forms
             form.Show();
         }
 
+        private void stockMovementListToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var form =
+        Program.AppHost!
+            .Services
+            .GetRequiredService<
+                StockMovementListForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
+
+        private void newSaleToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

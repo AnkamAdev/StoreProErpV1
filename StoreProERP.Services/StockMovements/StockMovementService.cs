@@ -25,16 +25,14 @@ public class StockMovementService
     }
 
     public async Task<ServiceResult<List<StockMovementDto>>>
-        GetAllAsync()
+       GetAllAsync()
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
         var movements =
             await context.StockMovements
-                .AsNoTracking()
                 .Include(x => x.Product)
-                    .ThenInclude(x => x.Unit)
                 .OrderByDescending(x => x.MovementDate)
                 .ThenByDescending(x => x.StockMovementId)
                 .Select(x => new StockMovementDto
@@ -45,14 +43,8 @@ public class StockMovementService
                     ProductId =
                         x.ProductId,
 
-                    ProductCode =
-                        x.Product.ProductCode,
-
                     ProductName =
                         x.Product.ProductName,
-
-                    UnitName =
-                        x.Product.Unit.UnitName,
 
                     MovementDate =
                         x.MovementDate,
@@ -78,8 +70,13 @@ public class StockMovementService
                     Remarks =
                         x.Remarks,
 
+                    ProductCode=x.Product.ProductCode,
+
                     CreatedDate =
-                        x.CreatedDate
+                        x.CreatedDate,
+                    UnitName =
+                        x.Product.Unit.UnitName,
+
                 })
                 .ToListAsync();
 
@@ -87,8 +84,8 @@ public class StockMovementService
             .Ok(movements);
     }
 
-    public async Task<ServiceResult<List<StockMovementDto>>>
-        SearchAsync(
+
+    public async Task<ServiceResult<List<StockMovementDto>>>        SearchAsync(
             StockMovementSearchDto search)
     {
         await using var context =
