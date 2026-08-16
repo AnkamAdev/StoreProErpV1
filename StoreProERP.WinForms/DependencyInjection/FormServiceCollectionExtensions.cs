@@ -26,6 +26,7 @@ public static class FormServiceCollectionExtensions
         services.AddTransient<SalesReturnForm>();
         services.AddTransient<PurchaseReturnForm>();
         services.AddTransient<PurchaseReturnsListForm>();
+        services.AddTransient<SalesReturnsListForm>();
 
         return services;
     }

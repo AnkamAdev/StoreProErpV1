@@ -476,20 +476,22 @@ public class PurchaseReturnService
         }
     }
 
-    public async Task<ServiceResult<PurchaseReturnDto>>  GetByIdAsync( int purchaseReturnId)
+    public async Task<ServiceResult<PurchaseReturnDto>> GetByIdAsync(
+    int purchaseReturnId)
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync();
 
+        // Load the selected purchase return
         var purchaseReturn =
             await context.PurchaseReturns
                 .Include(x => x.Purchase)
+                    .ThenInclude(x => x.PurchaseDetails)
                 .Include(x => x.Supplier)
                 .Include(x => x.Details)
                     .ThenInclude(x => x.Product)
                 .FirstOrDefaultAsync(x =>
-                    x.PurchaseReturnId ==
-                    purchaseReturnId);
+                    x.PurchaseReturnId == purchaseReturnId);
 
         if (purchaseReturn == null)
         {
@@ -498,15 +500,30 @@ public class PurchaseReturnService
                     "Purchase return not found.");
         }
 
+        // Load previous returns for the same purchase.
+        // The current return is excluded.
+        var previousReturns =
+            await context.PurchaseReturns
+                .Where(x =>
+                    x.PurchaseId ==
+                        purchaseReturn.PurchaseId
+                    &&
+                    x.PurchaseReturnId <
+                        purchaseReturn.PurchaseReturnId)
+                .Include(x => x.Details)
+                .ToListAsync();
+
         var dto =
             new PurchaseReturnDto
             {
                 PurchaseReturnId =
                     purchaseReturn.PurchaseReturnId,
 
-                ReturnNo =  purchaseReturn.ReturnNo,
+                ReturnNo =
+                    purchaseReturn.ReturnNo,
 
-                ReturnDate = purchaseReturn.ReturnDate,
+                ReturnDate =
+                    purchaseReturn.ReturnDate,
 
                 PurchaseId =
                     purchaseReturn.PurchaseId,
@@ -527,15 +544,35 @@ public class PurchaseReturnService
                     purchaseReturn.Remarks
             };
 
-        foreach (var detail in
-            purchaseReturn.Details)
+        foreach (var detail in purchaseReturn.Details)
         {
+            // Find the original purchase detail
+            var purchaseDetail =
+                purchaseReturn.Purchase.PurchaseDetails
+                    .FirstOrDefault(x =>
+                        x.ProductId == detail.ProductId);
+
+            decimal purchasedQuantity =
+                purchaseDetail?.Quantity ?? 0;
+
+            // Calculate quantity returned BEFORE
+            // this particular Purchase Return.
+            decimal alreadyReturnedQuantity =
+                previousReturns
+                    .SelectMany(x => x.Details)
+                    .Where(x =>
+                        x.ProductId == detail.ProductId)
+                    .Sum(x => x.Quantity);
+
+            decimal returnableQuantity =
+                purchasedQuantity -
+                alreadyReturnedQuantity;
+
             dto.Details.Add(
                 new PurchaseReturnDetailDto
                 {
                     PurchaseReturnDetailId =
-                        detail
-                            .PurchaseReturnDetailId,
+                        detail.PurchaseReturnDetailId,
 
                     PurchaseReturnId =
                         detail.PurchaseReturnId,
@@ -545,6 +582,15 @@ public class PurchaseReturnService
 
                     ProductName =
                         detail.Product.ProductName,
+
+                    PurchasedQuantity =
+                        purchasedQuantity,
+
+                    AlreadyReturnedQuantity =
+                        alreadyReturnedQuantity,
+
+                    ReturnableQuantity =
+                        returnableQuantity,
 
                     ReturnQuantity =
                         detail.Quantity,

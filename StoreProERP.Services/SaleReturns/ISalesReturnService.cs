@@ -13,15 +13,11 @@ public interface ISalesReturnService
 {
     Task<ServiceResult<string>> GenerateReturnNumberAsync();
 
-    Task<ServiceResult<SalesReturnDto>>
-        GetSaleForReturnAsync(int saleId);
+    Task<ServiceResult<SalesReturnDto>> GetSaleForReturnAsync(int saleId);
 
-    Task<ServiceResult<int>>
-        AddAsync(SalesReturnDto dto);
+    Task<ServiceResult<int>>  AddAsync(SalesReturnDto dto);
 
-    Task<ServiceResult<SalesReturnDto>>
-        GetByIdAsync(int salesReturnId);
+    Task<ServiceResult<SalesReturnDto>> GetByIdAsync(int salesReturnId);
 
-    Task<ServiceResult<List<SalesReturnDto>>>
-        GetAllAsync();
+    Task<ServiceResult<List<SalesReturnDto>>>  GetAllAsync();
 }

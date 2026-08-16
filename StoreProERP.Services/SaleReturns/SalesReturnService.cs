@@ -412,8 +412,8 @@ public class SalesReturnService : ISalesReturnService
         }
     }
 
-    public async Task<ServiceResult<SalesReturnDto>>
-        GetByIdAsync(int salesReturnId)
+    public async Task<ServiceResult<SalesReturnDto>> GetByIdAsync(
+       int salesReturnId)
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync();
@@ -421,18 +421,38 @@ public class SalesReturnService : ISalesReturnService
         var salesReturn =
             await context.SalesReturns
                 .Include(x => x.Sale)
+                    .ThenInclude(x => x.Details)
                 .Include(x => x.Customer)
                 .Include(x => x.Details)
                     .ThenInclude(x => x.Product)
                 .FirstOrDefaultAsync(x =>
-                    x.SalesReturnId ==
-                    salesReturnId);
+                    x.SalesReturnId == salesReturnId);
 
         if (salesReturn == null)
         {
             return ServiceResult<SalesReturnDto>.Fail(
                 "Sales return not found.");
         }
+
+        // Get quantities returned by OTHER returns
+        // belonging to the same sale.
+        var previousReturns =
+            await context.SalesReturns
+                .Where(x =>
+                    x.SaleId == salesReturn.SaleId &&
+                    x.SalesReturnId != salesReturnId)
+                .SelectMany(x => x.Details)
+                .GroupBy(x => x.ProductId)
+                .Select(g => new
+                {
+                    ProductId = g.Key,
+
+                    AlreadyReturnedQuantity =
+                        g.Sum(x => x.Quantity)
+                })
+                .ToDictionaryAsync(
+                    x => x.ProductId,
+                    x => x.AlreadyReturnedQuantity);
 
         var dto = new SalesReturnDto
         {
@@ -464,9 +484,27 @@ public class SalesReturnService : ISalesReturnService
                 salesReturn.Remarks
         };
 
-        foreach (var detail in
-            salesReturn.Details)
+        foreach (var detail in salesReturn.Details)
         {
+            var saleDetail =
+                salesReturn.Sale.Details
+                    .FirstOrDefault(x =>
+                        x.ProductId == detail.ProductId);
+
+            decimal soldQuantity =
+                saleDetail?.Quantity ?? 0;
+
+            decimal alreadyReturnedQuantity =
+                previousReturns.TryGetValue(
+                    detail.ProductId,
+                    out var previousReturned)
+                        ? previousReturned
+                        : 0;
+
+            decimal returnableQuantity =
+                soldQuantity -
+                alreadyReturnedQuantity;
+
             dto.Details.Add(
                 new SalesReturnDetailDto
                 {
@@ -482,6 +520,15 @@ public class SalesReturnService : ISalesReturnService
                     ProductName =
                         detail.Product.ProductName,
 
+                    SoldQuantity =
+                        soldQuantity,
+
+                    AlreadyReturnedQuantity =
+                        alreadyReturnedQuantity,
+
+                    ReturnableQuantity =
+                        returnableQuantity,
+
                     ReturnQuantity =
                         detail.Quantity,
 
@@ -493,8 +540,7 @@ public class SalesReturnService : ISalesReturnService
                 });
         }
 
-        return ServiceResult<SalesReturnDto>.Ok(
-            dto);
+        return ServiceResult<SalesReturnDto>.Ok(dto);
     }
 
     public async Task<ServiceResult<List<SalesReturnDto>>>

@@ -168,6 +168,7 @@
             Name = "PurchaseReturnsListForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Purchase Returns";
+            WindowState = FormWindowState.Maximized;
             Load += PurchaseReturnsListForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvPurchaseReturns).EndInit();
             ResumeLayout(false);

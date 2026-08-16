@@ -19,6 +19,8 @@ namespace StoreProERP.Forms
         private readonly ISalesReturnService _salesReturnService;
 
         private int _saleId;
+        private int _salesReturnId;
+        private bool _isViewMode;
 
         private SalesReturnDto? _salesReturn;
 
@@ -33,10 +35,29 @@ namespace StoreProERP.Forms
         public void InitializeForReturn(int saleId)
         {
             _saleId = saleId;
+            _salesReturnId = 0;
+            _isViewMode = false;
+        }
+        public void InitializeForView(int salesReturnId)
+        {
+            _salesReturnId = salesReturnId;
+            _saleId = 0;
+            _isViewMode = true;
         }
 
-        private async void SalesReturnForm_Load(object sender, EventArgs e)
+
+        private async void SalesReturnForm_Load(    object sender,    EventArgs e)
         {
+            // View existing Sales Return
+            if (_isViewMode)
+            {
+                await LoadSalesReturnForViewAsync(
+                    _salesReturnId);
+
+                return;
+            }
+
+            // Create new Sales Return
             if (_saleId <= 0)
             {
                 MessageBoxHelper.ShowError(
@@ -48,6 +69,93 @@ namespace StoreProERP.Forms
 
             await LoadSaleAsync();
         }
+
+        private async Task LoadSalesReturnForViewAsync(
+    int salesReturnId)
+        {
+            try
+            {
+                if (salesReturnId <= 0)
+                {
+                    MessageBoxHelper.ShowError(
+                        "Invalid sales return.");
+
+                    Close();
+                    return;
+                }
+
+                var result =
+                    await _salesReturnService
+                        .GetByIdAsync(salesReturnId);
+
+                if (!result.Success)
+                {
+                    MessageBoxHelper.ShowError(
+                        result.Message);
+
+                    Close();
+                    return;
+                }
+
+                _salesReturn = result.Data;
+
+                if (_salesReturn == null)
+                {
+                    MessageBoxHelper.ShowError(
+                        "Unable to load sales return.");
+
+                    Close();
+                    return;
+                }
+
+                // Populate header
+                lblReturnNo.Text =
+                    _salesReturn.ReturnNo;
+
+                lblSaleNo.Text =
+                    _salesReturn.SaleNo;
+
+                lblCustomer.Text =
+                    _salesReturn.CustomerName;
+
+                lblReturnDate.Text =
+                    _salesReturn.ReturnDate
+                        .ToString("dd-MM-yyyy");
+
+                // Remarks
+                txtRemarks.Text =
+                    _salesReturn.Remarks ?? string.Empty;
+
+                // Configure and load details
+                ConfigureGrid();
+
+                LoadDetails();
+
+                CalculateTotal();
+
+                // View-only mode
+                SetViewOnlyMode();
+            }
+            catch (Exception ex)
+            {
+                MessageBoxHelper.ShowError(
+                    ex.Message);
+
+                Close();
+            }
+        }
+
+        private void SetViewOnlyMode()
+        {
+            dgvReturnDetails.ReadOnly = true;
+
+            txtRemarks.ReadOnly = true;
+
+            btnSave.Enabled = false;
+
+            btnSave.Visible = false;
+        }
+
 
         private async Task LoadSaleAsync()
         {
@@ -172,7 +280,7 @@ namespace StoreProERP.Forms
                 new DataGridViewTextBoxColumn
                 {
                     Name = "AlreadyReturnedQuantity",
-                    HeaderText = "Returned",
+                    HeaderText = "Already Returned",
                     DataPropertyName =
                         nameof(
                             SalesReturnDetailDto

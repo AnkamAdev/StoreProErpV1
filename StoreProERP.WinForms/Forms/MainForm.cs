@@ -401,13 +401,28 @@ namespace StoreProERP.Forms
 
         private void purchaseReturnListToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var form =   Program.AppHost!
+            var form = Program.AppHost!
                     .Services
                     .GetRequiredService<
                         PurchaseReturnsListForm>();
 
-                        form.MdiParent = this;
-                        form.Show();
+            form.MdiParent = this;
+            form.Show();
         }
+
+        
+        private void salesReturnsListToolStripMenuItem_Click(    object sender,    EventArgs e)
+        {
+            var form =
+                Program.AppHost!
+                    .Services
+                    .GetRequiredService<
+                        SalesReturnsListForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
+
     }
 }
