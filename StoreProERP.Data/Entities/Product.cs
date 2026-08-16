@@ -50,4 +50,7 @@ public class Product
 
     public Unit Unit { get; set; } = null!;
 
+    public ICollection<StockMovement> StockMovements { get; set; }
+    = new List<StockMovement>();
+
 }

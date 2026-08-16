@@ -5,6 +5,7 @@ using StoreProERP.Data.Entities;
 using StoreProERP.Services.Common;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
+using StoreProERP.Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -160,8 +161,7 @@ public class SalesReturnService : ISalesReturnService
             dto);
     }
 
-    public async Task<ServiceResult<int>>
-        AddAsync(SalesReturnDto dto)
+    public async Task<ServiceResult<int>>        AddAsync(SalesReturnDto dto)
     {
         if (dto.Details == null ||
             dto.Details.Count == 0)
@@ -388,6 +388,20 @@ public class SalesReturnService : ISalesReturnService
                 products[item.ProductId]
                     .CurrentStock +=
                     item.ReturnQuantity;
+
+
+                // Record stock movement
+                StockMovementRecorder.Record(
+                    context,
+                    products[item.ProductId],
+                    StockMovementType.SalesReturn,
+                    salesReturn.ReturnNo,
+                    salesReturn.SalesReturnId,
+                    item.ReturnQuantity,
+                    0,
+                    $"Sales return " +
+                    $"{salesReturn.ReturnNo}");
+
 
                 totalAmount += lineTotal;
             }

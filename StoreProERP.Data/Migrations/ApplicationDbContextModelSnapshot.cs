@@ -107,6 +107,62 @@ namespace StoreProERP.Data.Migrations
                     b.ToTable("SaleDetails");
                 });
 
+            modelBuilder.Entity("StockMovement", b =>
+                {
+                    b.Property<int>("StockMovementId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StockMovementId"));
+
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<DateTime>("MovementDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MovementType")
+                        .HasMaxLength(50)
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("QuantityIn")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("QuantityOut")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<int?>("ReferenceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReferenceNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("StockMovementId");
+
+                    b.HasIndex("ReferenceNo");
+
+                    b.HasIndex("ProductId", "MovementDate");
+
+                    b.ToTable("StockMovements");
+                });
+
             modelBuilder.Entity("StoreProERP.Data.Entities.Brand", b =>
                 {
                     b.Property<int>("BrandId")
@@ -832,6 +888,17 @@ namespace StoreProERP.Data.Migrations
                     b.Navigation("Sale");
                 });
 
+            modelBuilder.Entity("StockMovement", b =>
+                {
+                    b.HasOne("StoreProERP.Data.Entities.Product", "Product")
+                        .WithMany("StockMovements")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("StoreProERP.Data.Entities.Product", b =>
                 {
                     b.HasOne("StoreProERP.Data.Entities.Brand", "Brand")
@@ -975,6 +1042,11 @@ namespace StoreProERP.Data.Migrations
             modelBuilder.Entity("StoreProERP.Data.Entities.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("StoreProERP.Data.Entities.Product", b =>
+                {
+                    b.Navigation("StockMovements");
                 });
 
             modelBuilder.Entity("StoreProERP.Data.Entities.Purchase", b =>

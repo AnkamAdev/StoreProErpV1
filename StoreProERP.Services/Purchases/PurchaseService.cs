@@ -4,6 +4,7 @@ using StoreProERP.Data.Entities;
 using StoreProERP.Services.Common;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
+using StoreProERP.Shared.Enums;
 
 namespace StoreProERP.Services.Purchases;
 
@@ -14,17 +15,20 @@ public class PurchaseService : IPurchaseService
     public PurchaseService(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
         _contextFactory = contextFactory;
-    }
+    }  
 
     public async Task<ServiceResult> AddAsync(PurchaseDto dto)
     {
-        await using var context =  await _contextFactory.CreateDbContextAsync();
+        await using var context =
+            await _contextFactory.CreateDbContextAsync();
 
         if (dto.Details == null || dto.Details.Count == 0)
-            return ServiceResult.Fail("Please add at least one product.");
+            return ServiceResult.Fail(
+                "Please add at least one product.");
 
         if (dto.SupplierId <= 0)
-            return ServiceResult.Fail("Please select a supplier.");
+            return ServiceResult.Fail(
+                "Please select a supplier.");
 
         await using var transaction =
             await context.Database.BeginTransactionAsync();
@@ -63,16 +67,38 @@ public class PurchaseService : IPurchaseService
 
                 context.PurchaseDetails.Add(detail);
 
-                var product = await context.Products
-                            .FirstOrDefaultAsync(x =>
-                                x.ProductId == item.ProductId);
+                var product =
+                    await context.Products
+                        .FirstOrDefaultAsync(x =>
+                            x.ProductId == item.ProductId);
 
                 if (product == null)
+                {
                     throw new Exception(
                         $"Product {item.ProductId} not found.");
+                }
+
+                // -------------------------------------------------
+                // Update current stock
+                // -------------------------------------------------
 
                 product.CurrentStock += item.Quantity;
+
+                // -------------------------------------------------
+                // Record stock movement
+                // -------------------------------------------------
+
+                StockMovementRecorder.Record(
+                    context,
+                    product,
+                    StockMovementType.Purchase,
+                    purchase.PurchaseNo,
+                    purchase.PurchaseId,
+                    item.Quantity,
+                    0,
+                    $"Purchase {purchase.PurchaseNo}");
             }
+
             await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
@@ -80,8 +106,6 @@ public class PurchaseService : IPurchaseService
             return ServiceResult.Ok(
                 "Purchase saved successfully.");
         }
-
-
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
@@ -133,6 +157,129 @@ public class PurchaseService : IPurchaseService
             await transaction.RollbackAsync();
 
             return ServiceResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<ServiceResult> CancelPurchaseAsync(    int purchaseId)
+    {
+        await using var context =
+            await _contextFactory.CreateDbContextAsync();
+
+        await using var transaction =
+            await context.Database.BeginTransactionAsync();
+
+        try
+        {
+            var purchase =
+                await context.Purchases
+                    .Include(x => x.PurchaseDetails)
+                    .FirstOrDefaultAsync(x =>
+                        x.PurchaseId == purchaseId);
+
+            if (purchase == null)
+                return ServiceResult.Fail(
+                    "Purchase not found.");
+
+            if (purchase.IsCancelled)
+                return ServiceResult.Fail(
+                    "Purchase is already cancelled.");
+
+            // -------------------------------------------------
+            // Load all affected products
+            // -------------------------------------------------
+
+            var productIds =
+                purchase.PurchaseDetails
+                    .Select(x => x.ProductId)
+                    .Distinct()
+                    .ToList();
+
+            var products =
+                await context.Products
+                    .Where(x =>
+                        productIds.Contains(x.ProductId))
+                    .ToDictionaryAsync(
+                        x => x.ProductId);
+
+            // -------------------------------------------------
+            // Validate stock before making any changes
+            // -------------------------------------------------
+
+            foreach (var detail in
+                purchase.PurchaseDetails)
+            {
+                if (!products.TryGetValue(
+                    detail.ProductId,
+                    out var product))
+                {
+                    await transaction.RollbackAsync();
+
+                    return ServiceResult.Fail(
+                        $"Product not found " +
+                        $"(Id: {detail.ProductId}).");
+                }
+
+                if (product.CurrentStock <
+                    detail.Quantity)
+                {
+                    await transaction.RollbackAsync();
+
+                    return ServiceResult.Fail(
+                        $"Purchase cannot be cancelled.\n\n" +
+                        $"Current stock of " +
+                        $"'{product.ProductName}' is " +
+                        $"{product.CurrentStock:0.###}.\n\n" +
+                        $"Required stock to reverse is " +
+                        $"{detail.Quantity:0.###}.");
+                }
+            }
+
+            // -------------------------------------------------
+            // Reverse stock and record movements
+            // -------------------------------------------------
+
+            foreach (var detail in
+                purchase.PurchaseDetails)
+            {
+                var product =
+                    products[detail.ProductId];
+
+                // Reverse the purchase
+                product.CurrentStock -=
+                    detail.Quantity;
+
+                // Record stock movement
+                StockMovementRecorder.Record(
+                    context,
+                    product,
+                    StockMovementType.PurchaseCancellation,
+                    purchase.PurchaseNo,
+                    purchase.PurchaseId,
+                    0,
+                    detail.Quantity,
+                    $"Purchase cancellation " +
+                    $"{purchase.PurchaseNo}");
+            }
+
+            // -------------------------------------------------
+            // Mark purchase cancelled
+            // -------------------------------------------------
+
+            purchase.IsCancelled = true;
+
+            await context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return ServiceResult.Ok(
+                "Purchase cancelled successfully.");
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+
+            return ServiceResult.Fail(
+                ex.Message);
         }
     }
 
@@ -314,80 +461,6 @@ public class PurchaseService : IPurchaseService
         }
     }
 
-    public async Task<ServiceResult> CancelPurchaseAsync(int purchaseId)
-    {
-        await using var context = await _contextFactory.CreateDbContextAsync();
-        await using var transaction =
-            await context.Database.BeginTransactionAsync();
-
-        try
-        {
-            var purchase = await context.Purchases
-                .Include(x => x.PurchaseDetails)
-                .FirstOrDefaultAsync(x =>
-                    x.PurchaseId == purchaseId);
-
-            if (purchase == null)
-                return ServiceResult.Fail("Purchase not found.");
-
-            if (purchase.IsCancelled)
-                return ServiceResult.Fail("Purchase is already cancelled.");
-
-            // Load all affected products in a single query
-            var productIds = purchase.PurchaseDetails
-                .Select(x => x.ProductId)
-                .Distinct()
-                .ToList();
-
-            var products = await context.Products
-                .Where(x => productIds.Contains(x.ProductId))
-                .ToDictionaryAsync(x => x.ProductId);
-
-            // Validate stock before making any changes
-            foreach (var detail in purchase.PurchaseDetails)
-            {
-                if (!products.TryGetValue(detail.ProductId, out var product))
-                {
-                    await transaction.RollbackAsync();
-
-                    return ServiceResult.Fail(
-                        $"Product not found (Id: {detail.ProductId}).");
-                }
-
-                if (product.CurrentStock < detail.Quantity)
-                {
-                    await transaction.RollbackAsync();
-
-                    return ServiceResult.Fail(
-                        $"Purchase cannot be cancelled.\n\n" +
-                        $"Current stock of '{product.ProductName}' is " +
-                        $"{product.CurrentStock:0.###}.\n\n" +
-                        $"Required stock to reverse is " +
-                        $"{detail.Quantity:0.###}.");
-                }
-            }
-
-            // Reverse stock
-            foreach (var detail in purchase.PurchaseDetails)
-            {
-                products[detail.ProductId].CurrentStock -= detail.Quantity;
-            }
-
-            purchase.IsCancelled = true;
-
-            await context.SaveChangesAsync();
-
-            await transaction.CommitAsync();
-
-            return ServiceResult.Ok("Purchase cancelled successfully.");
-        }
-        catch (Exception ex)
-        {
-            await transaction.RollbackAsync();
-
-            return ServiceResult.Fail(ex.Message);
-        }
-    }
 
 
 }

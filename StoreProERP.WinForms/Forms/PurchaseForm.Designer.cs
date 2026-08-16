@@ -419,12 +419,12 @@
             // 
             // btnCancelPurchase
             // 
-            btnCancelPurchase.Location = new Point(257, 13);
+            btnCancelPurchase.Location = new Point(257, 5);
             btnCancelPurchase.Margin = new Padding(4, 5, 4, 5);
             btnCancelPurchase.Name = "btnCancelPurchase";
-            btnCancelPurchase.Size = new Size(171, 50);
+            btnCancelPurchase.Size = new Size(171, 65);
             btnCancelPurchase.TabIndex = 12;
-            btnCancelPurchase.Text = "Cancel Purchase";
+            btnCancelPurchase.Text = "Cancel Purchase not working";
             btnCancelPurchase.UseVisualStyleBackColor = true;
             btnCancelPurchase.Click += btnCancelPurchase_Click;
             // 

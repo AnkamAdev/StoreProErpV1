@@ -5,6 +5,7 @@ using StoreProERP.Data.Entities;
 using StoreProERP.Services.Common;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
+using StoreProERP.Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,8 +27,7 @@ public class PurchaseReturnService
         _contextFactory = contextFactory;
     }
 
-    public async Task<ServiceResult<string>>
-        GenerateReturnNumberAsync()
+    public async Task<ServiceResult<string>>        GenerateReturnNumberAsync()
     {
         await using var context =
             await _contextFactory
@@ -65,10 +65,7 @@ public class PurchaseReturnService
             returnNo);
     }
 
-    public async Task<
-        ServiceResult<PurchaseReturnDto>>
-        GetPurchaseForReturnAsync(
-            int purchaseId)
+    public async Task<        ServiceResult<PurchaseReturnDto>>        GetPurchaseForReturnAsync(            int purchaseId)
     {
         await using var context =
             await _contextFactory
@@ -452,6 +449,18 @@ public class PurchaseReturnService
                     .CurrentStock -=
                     item.ReturnQuantity;
 
+                // Record stock movement
+                StockMovementRecorder.Record(
+                    context,
+                    products[item.ProductId],
+                    StockMovementType.PurchaseReturn,
+                    purchaseReturn.ReturnNo,
+                    purchaseReturn.PurchaseReturnId,
+                    0,
+                    item.ReturnQuantity,
+                    $"Purchase return " +
+                    $"{purchaseReturn.ReturnNo}");
+
                 totalAmount +=
                     lineTotal;
             }
@@ -476,8 +485,7 @@ public class PurchaseReturnService
         }
     }
 
-    public async Task<ServiceResult<PurchaseReturnDto>> GetByIdAsync(
-    int purchaseReturnId)
+    public async Task<ServiceResult<PurchaseReturnDto>> GetByIdAsync(    int purchaseReturnId)
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync();
@@ -607,9 +615,7 @@ public class PurchaseReturnService
             PurchaseReturnDto>.Ok(dto);
     }
 
-    public async Task<
-        ServiceResult<List<PurchaseReturnDto>>>
-        GetAllAsync()
+    public async Task<    ServiceResult<List<PurchaseReturnDto>>>   GetAllAsync()
     {
         await using var context =
             await _contextFactory

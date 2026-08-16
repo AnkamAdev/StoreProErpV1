@@ -32,6 +32,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<PurchaseReturn> PurchaseReturns    => Set<PurchaseReturn>();
 
     public DbSet<PurchaseReturnDetail> PurchaseReturnDetails        => Set<PurchaseReturnDetail>();
+
+    public DbSet<StockMovement> StockMovements    => Set<StockMovement>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

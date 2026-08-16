@@ -2,6 +2,7 @@
 using StoreProERP.Data.Context;
 using StoreProERP.Services.Common;
 using StoreProERP.Services.DTOs;
+using StoreProERP.Shared.Enums;
 
 namespace StoreProERP.Services.Sales;
 
@@ -62,7 +63,7 @@ public class SaleService : ISaleService
 
         try
         {
-            Sale sale = new()
+            var sale = new Sale
             {
                 SaleNo = dto.SaleNo,
                 SaleDate = dto.SaleDate,
@@ -77,13 +78,15 @@ public class SaleService : ISaleService
 
             await context.SaveChangesAsync();
 
+            // Load all affected products in one query
             var productIds = dto.Details
                 .Select(x => x.ProductId)
                 .Distinct()
                 .ToList();
 
             var products = await context.Products
-                .Where(x => productIds.Contains(x.ProductId))
+                .Where(x =>
+                    productIds.Contains(x.ProductId))
                 .ToDictionaryAsync(x => x.ProductId);
 
             foreach (var item in dto.Details)
@@ -98,6 +101,10 @@ public class SaleService : ISaleService
                         $"Product {item.ProductId} not found.");
                 }
 
+                // -------------------------------------------------
+                // Validate stock
+                // -------------------------------------------------
+
                 if (product.CurrentStock < item.Quantity)
                 {
                     await transaction.RollbackAsync();
@@ -107,7 +114,11 @@ public class SaleService : ISaleService
                         $"{product.ProductName}.");
                 }
 
-                SaleDetail detail = new()
+                // -------------------------------------------------
+                // Create Sale Detail
+                // -------------------------------------------------
+
+                var detail = new SaleDetail
                 {
                     SaleId = sale.SaleId,
                     ProductId = item.ProductId,
@@ -118,7 +129,25 @@ public class SaleService : ISaleService
 
                 context.SaleDetails.Add(detail);
 
+                // -------------------------------------------------
+                // Reduce current stock
+                // -------------------------------------------------
+
                 product.CurrentStock -= item.Quantity;
+
+                // -------------------------------------------------
+                // Record Stock Movement
+                // -------------------------------------------------
+
+                StockMovementRecorder.Record(
+                    context,
+                    product,
+                    StockMovementType.Sale,
+                    sale.SaleNo,
+                    sale.SaleId,
+                    0,
+                    item.Quantity,
+                    $"Sale {sale.SaleNo}");
             }
 
             await context.SaveChangesAsync();
@@ -133,9 +162,11 @@ public class SaleService : ISaleService
         {
             await transaction.RollbackAsync();
 
-            return ServiceResult<int>.Fail(ex.Message);
+            return ServiceResult<int>.Fail(
+                ex.Message);
         }
     }
+
     public async Task<ServiceResult<List<SaleDto>>> GetAllAsync()
     {
         await using var context =
@@ -299,7 +330,8 @@ public class SaleService : ISaleService
     public async Task<ServiceResult> CancelSaleAsync(int saleId)
     {
         await using var context =
-    await _contextFactory.CreateDbContextAsync();
+            await _contextFactory.CreateDbContextAsync();
+
         await using var transaction =
             await context.Database.BeginTransactionAsync();
 
@@ -311,34 +343,74 @@ public class SaleService : ISaleService
                     x.SaleId == saleId);
 
             if (sale == null)
-                return ServiceResult.Fail("Sale not found.");
+                return ServiceResult.Fail(
+                    "Sale not found.");
 
             if (sale.IsCancelled)
-                return ServiceResult.Fail("Sale is already cancelled.");
+                return ServiceResult.Fail(
+                    "Sale is already cancelled.");
 
+            // -------------------------------------------------
             // Load all affected products
+            // -------------------------------------------------
+
             var productIds = sale.Details
                 .Select(x => x.ProductId)
                 .Distinct()
                 .ToList();
 
             var products = await context.Products
-                .Where(x => productIds.Contains(x.ProductId))
+                .Where(x =>
+                    productIds.Contains(x.ProductId))
                 .ToDictionaryAsync(x => x.ProductId);
 
-            // Restore stock
+            // -------------------------------------------------
+            // Validate products
+            // -------------------------------------------------
+
             foreach (var detail in sale.Details)
             {
-                if (!products.TryGetValue(detail.ProductId, out var product))
+                if (!products.TryGetValue(
+                    detail.ProductId,
+                    out var product))
                 {
                     await transaction.RollbackAsync();
 
                     return ServiceResult.Fail(
-                        $"Product not found (Id: {detail.ProductId}).");
+                        $"Product not found " +
+                        $"(Id: {detail.ProductId}).");
                 }
-
-                product.CurrentStock += detail.Quantity;
             }
+
+            // -------------------------------------------------
+            // Restore stock and record movement
+            // -------------------------------------------------
+
+            foreach (var detail in sale.Details)
+            {
+                var product =
+                    products[detail.ProductId];
+
+                // Restore the stock removed by the sale
+                product.CurrentStock +=
+                    detail.Quantity;
+
+                // Record stock movement
+                StockMovementRecorder.Record(
+                    context,
+                    product,
+                    StockMovementType.SalesCancellation,
+                    sale.SaleNo,
+                    sale.SaleId,
+                    detail.Quantity,
+                    0,
+                    $"Sales cancellation " +
+                    $"{sale.SaleNo}");
+            }
+
+            // -------------------------------------------------
+            // Mark sale cancelled
+            // -------------------------------------------------
 
             sale.IsCancelled = true;
 
@@ -353,7 +425,8 @@ public class SaleService : ISaleService
         {
             await transaction.RollbackAsync();
 
-            return ServiceResult.Fail(ex.Message);
+            return ServiceResult.Fail(
+                ex.Message);
         }
     }
 
