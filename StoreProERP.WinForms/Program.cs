@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using StoreProERP.Data.Configuration;
 using StoreProERP.Data.Context;
 using StoreProERP.Forms;
 using StoreProERP.Forms.Master;
@@ -54,17 +55,22 @@ internal static class Program
             })
             .ConfigureServices((context, services) =>
             {
-                var connectionString =
-                    context.Configuration.GetConnectionString("DefaultConnection");
+                var databaseSettings = new DatabaseSettings();
 
-                services.AddDbContextFactory<ApplicationDbContext>(options =>
-                    options.UseSqlServer(connectionString));
+                context.Configuration.Bind( "Database", databaseSettings);
+
+                var connectionString = DatabaseConnectionStringBuilder.Build(databaseSettings);
+
+                services.AddDbContextFactory<ApplicationDbContext>(
+                    options =>
+                        options.UseSqlServer(connectionString));
 
                 services.AddStoreProServices();
                 services.AddStoreProForms();
                 services.AddSingleton<UserSettingsService>();
                 services.AddSingleton<DatabaseSettingsService>();
                 services.AddSingleton<DatabaseMaintenanceService>();
+                services.AddScoped<DatabaseInitializationService>();
 
             })
             .Build();
@@ -75,17 +81,23 @@ internal static class Program
 
 
 
-        using (var scope = AppHost.Services.CreateScope())
-        {
-            var seeder = scope.ServiceProvider.GetRequiredService<IDatabaseSeeder>();
-
-            seeder.SeedAsync().GetAwaiter().GetResult();
-        }
+      
 
         splash.UpdateStatus("Checking database...", 50);
 
         Application.DoEvents();
+        using (var scope = AppHost.Services.CreateScope())
+                {
+                    var databaseInitializer =
+                        scope.ServiceProvider
+                            .GetRequiredService<
+                                DatabaseInitializationService>();
 
+                    databaseInitializer
+                        .InitializeAsync()
+                        .GetAwaiter()
+                        .GetResult();
+                }
 
         using var scopeApp = AppHost.Services.CreateScope();
 

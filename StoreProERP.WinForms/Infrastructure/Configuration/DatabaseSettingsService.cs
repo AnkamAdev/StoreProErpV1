@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json.Linq;
+using StoreProERP.Data.Configuration;
 
 namespace StoreProERP.Infrastructure.Configuration;
 
@@ -19,26 +20,66 @@ public class DatabaseSettingsService
     {
         IConfiguration configuration =
             new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: false)
-            .Build();
+                .SetBasePath(
+                    AppContext.BaseDirectory)
+                .AddJsonFile(
+                    "appsettings.json",
+                    optional: false,
+                    reloadOnChange: false)
+                .Build();
 
-        string connection =
-            configuration.GetConnectionString("DefaultConnection")!;
+        var settings =
+            new DatabaseSettings();
 
-        return new SqlConnectionStringBuilder(connection);
+        configuration.Bind(
+            "Database",
+            settings);
+
+        var connectionString =
+            DatabaseConnectionStringBuilder.Build(
+                settings);
+
+        return new SqlConnectionStringBuilder(
+            connectionString);
     }
 
-    public void Save(SqlConnectionStringBuilder builder)
+    public void Save(
+        SqlConnectionStringBuilder builder)
     {
-        string json =
-            File.ReadAllText(_settingsFile);
+        if (builder == null)
+            throw new ArgumentNullException(
+                nameof(builder));
 
-        JObject root =
+        var json =
+            File.ReadAllText(
+                _settingsFile);
+
+        var root =
             JObject.Parse(json);
 
-        root["ConnectionStrings"]!["DefaultConnection"] =
-            builder.ConnectionString;
+        var database =
+            root["Database"] as JObject;
+
+        if (database == null)
+        {
+            database = new JObject();
+
+            root["Database"] =
+                database;
+        }
+
+        // Windows Authentication only
+        database["ServerName"] =
+            builder.DataSource;
+
+        database["DatabaseName"] =
+            builder.InitialCatalog;
+
+        database["Authentication"] =
+            "Windows";
+
+        database["TrustServerCertificate"] =
+            builder.TrustServerCertificate;
 
         File.WriteAllText(
             _settingsFile,
