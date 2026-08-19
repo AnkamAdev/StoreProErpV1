@@ -27,8 +27,6 @@ public class Product
 
     public decimal CurrentStock { get; set; }
 
-    public string? UpgradeTestNote { get; set; }
-
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedDate { get; set; }
@@ -54,7 +52,5 @@ public class Product
 
     public ICollection<StockMovement> StockMovements { get; set; }
     = new List<StockMovement>();
-
-    public string UpgradeTestCategory { get; set; } = string.Empty;
 
 }
