@@ -24,6 +24,13 @@
     </Content>
   </ItemGroup>
 
+	<ItemGroup>
+		<None Update="appsettings.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Reports\Templates\SalesInvoice.html" />
   </ItemGroup>
