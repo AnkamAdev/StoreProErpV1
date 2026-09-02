@@ -65,6 +65,11 @@ internal static class Program
                     options =>
                         options.UseSqlServer(connectionString));
 
+                services.Configure<RegionalSettings>(
+                    context.Configuration.GetSection(RegionalSettings.SectionName));
+
+                services.AddSingleton<ICurrencyFormatter, CurrencyFormatter>();
+
                 services.AddStoreProServices();
                 services.AddStoreProForms();
                 services.AddSingleton<UserSettingsService>();

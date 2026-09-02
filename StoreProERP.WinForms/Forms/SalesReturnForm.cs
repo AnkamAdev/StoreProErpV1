@@ -18,18 +18,21 @@ namespace StoreProERP.Forms
     {
         private readonly ISalesReturnService _salesReturnService;
 
+        private readonly ICurrencyFormatter _currencyFormatter;
+
         private int _saleId;
         private int _salesReturnId;
         private bool _isViewMode;
 
         private SalesReturnDto? _salesReturn;
 
-        public SalesReturnForm(ISalesReturnService salesReturnService)
+        public SalesReturnForm(ISalesReturnService salesReturnService, ICurrencyFormatter currencyFormatter)
         {
             InitializeComponent();
 
-            _salesReturnService =
-                salesReturnService;
+            _salesReturnService = salesReturnService;
+            _currencyFormatter = currencyFormatter;
+
         }
 
         public void InitializeForReturn(int saleId)
@@ -399,7 +402,7 @@ namespace StoreProERP.Forms
                 total;
 
             lblTotalAmount.Text =
-                $"Total: {total:C2}";
+                $"Total: {_currencyFormatter.CurrencySymbol}{" "}{total}";
         }
 
         private void CommitGridEdit()

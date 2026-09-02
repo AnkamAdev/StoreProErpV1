@@ -293,6 +293,7 @@
             Name = "StockMovementListForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Stock Movement History";
+            WindowState = FormWindowState.Maximized;
             Load += StockMovementListForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvStockMovements).EndInit();
             ResumeLayout(false);

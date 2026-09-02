@@ -28,8 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             pnlTopHeader = new Panel();
             lblHeaderTitle = new Label();
             pnlMainContainer = new Panel();
@@ -58,6 +58,7 @@
             btnSave = new Button();
             btnCancelSale = new Button();
             btnClose = new Button();
+            lblSaleEntryCurrencySymbol = new Label();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
             grpProduct.SuspendLayout();
@@ -91,6 +92,7 @@
             // pnlMainContainer
             // 
             pnlMainContainer.AutoScroll = true;
+            pnlMainContainer.Controls.Add(lblSaleEntryCurrencySymbol);
             pnlMainContainer.Controls.Add(lblGrandTotalText);
             pnlMainContainer.Controls.Add(lblSaleNo);
             pnlMainContainer.Controls.Add(txtSaleNo);
@@ -313,23 +315,23 @@
             // 
             dgvSaleDetails.AllowUserToAddRows = false;
             dgvSaleDetails.BackgroundColor = Color.White;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = SystemColors.Control;
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            dgvSaleDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = SystemColors.Control;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
+            dgvSaleDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgvSaleDetails.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = SystemColors.Window;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            dgvSaleDetails.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = SystemColors.Window;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle4.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
+            dgvSaleDetails.DefaultCellStyle = dataGridViewCellStyle4;
             dgvSaleDetails.Location = new Point(29, 610);
             dgvSaleDetails.Margin = new Padding(4, 5, 4, 5);
             dgvSaleDetails.Name = "dgvSaleDetails";
@@ -343,8 +345,8 @@
             // 
             lblGrandTotal.AutoSize = true;
             lblGrandTotal.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblGrandTotal.Location = new Point(323, 893);
-            lblGrandTotal.Margin = new Padding(4, 0, 4, 0);
+            lblGrandTotal.Location = new Point(350, 893);
+            lblGrandTotal.Margin = new Padding(0);
             lblGrandTotal.Name = "lblGrandTotal";
             lblGrandTotal.Size = new Size(59, 28);
             lblGrandTotal.TabIndex = 7;
@@ -393,6 +395,16 @@
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
             btnClose.Click += btnClose_Click;
+            // 
+            // lblSaleEntryCurrencySymbol
+            // 
+            lblSaleEntryCurrencySymbol.AutoSize = true;
+            lblSaleEntryCurrencySymbol.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblSaleEntryCurrencySymbol.Location = new Point(318, 896);
+            lblSaleEntryCurrencySymbol.Name = "lblSaleEntryCurrencySymbol";
+            lblSaleEntryCurrencySymbol.Size = new Size(29, 25);
+            lblSaleEntryCurrencySymbol.TabIndex = 16;
+            lblSaleEntryCurrencySymbol.Text = "R.";
             // 
             // SalesForm
             // 
@@ -450,5 +462,6 @@
         private System.Windows.Forms.Button btnCancelSale;
         private System.Windows.Forms.Button btnClose;
         private Label lblGrandTotalText;
+        private Label lblSaleEntryCurrencySymbol;
     }
 }

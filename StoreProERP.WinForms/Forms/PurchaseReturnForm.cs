@@ -1,4 +1,5 @@
 ﻿using StoreProERP.Helpers;
+using StoreProERP.Infrastructure.Configuration;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
 using System;
@@ -18,6 +19,8 @@ namespace StoreProERP.Forms
 
         private readonly IPurchaseReturnService    _purchaseReturnService;
 
+        private readonly ICurrencyFormatter _currencyFormatter;
+
         private int _purchaseId;
 
         private int _purchaseReturnId;
@@ -27,11 +30,13 @@ namespace StoreProERP.Forms
         private PurchaseReturnDto? _purchaseReturn;
 
 
-        public PurchaseReturnForm(     IPurchaseReturnService purchaseReturnService)
+        public PurchaseReturnForm(     IPurchaseReturnService purchaseReturnService, ICurrencyFormatter currencyFormatter)
         {
             InitializeComponent();
 
             _purchaseReturnService =   purchaseReturnService;
+
+            _currencyFormatter = currencyFormatter;
         }
 
         public void InitializeForReturn(int purchaseId)
@@ -323,11 +328,10 @@ namespace StoreProERP.Forms
                 _purchaseReturn.Details
                     .Sum(x => x.LineTotal);
 
-            _purchaseReturn.TotalAmount =
-                total;
+            _purchaseReturn.TotalAmount =  total;
 
             lblTotalAmount.Text =
-                $"Total: {total:C2}";
+                 $"Total: {_currencyFormatter.CurrencySymbol}{" "}{total}";
         }
 
         private void CommitGridEdit()

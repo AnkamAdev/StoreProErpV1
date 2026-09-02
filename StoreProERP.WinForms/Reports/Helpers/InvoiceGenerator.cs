@@ -1,13 +1,22 @@
-﻿using System.Text;
-using StoreProERP.Services.DTOs;
+﻿using StoreProERP.Services.DTOs;
+using StoreProERP.Services.Interfaces;
+using System.Text;
 
 namespace StoreProERP.Reports.Helpers;
 
-public static class InvoiceGenerator
+public   class InvoiceGenerator
 {
-    public static string GenerateHtml(
+    private readonly ICurrencyFormatter _currencyFormatter;
+
+    public InvoiceGenerator(
+      ICurrencyFormatter currencyFormatter)
+    {
+        _currencyFormatter = currencyFormatter;
+    }
+    public   string GenerateHtml(
         string template,
-        InvoiceDto invoice)
+        InvoiceDto invoice, 
+        ICurrencyFormatter currencyFormatter)
     {
         StringBuilder rows = new();
 
@@ -33,11 +42,11 @@ public static class InvoiceGenerator
     </td>
 
     <td class='rate'>
-        ₹ {item.Rate:N2}
+         {currencyFormatter.CurrencySymbol} {item.Rate:N2}
     </td>
 
     <td class='amount'>
-        ₹ {item.Amount:N2}
+        {currencyFormatter.CurrencySymbol} {item.Amount:N2}
     </td>
 
 </tr>");
@@ -64,9 +73,13 @@ public static class InvoiceGenerator
                 "{{CustomerName}}",
                 invoice.CustomerName)
 
-            .Replace(
+             .Replace(
                 "{{GrandTotal}}",
                 invoice.GrandTotal.ToString("N2"))
+
+             .Replace(
+                "{{CurrencySymbol}}",
+                currencyFormatter.CurrencySymbol)
 
             .Replace(
                 "{{Items}}",

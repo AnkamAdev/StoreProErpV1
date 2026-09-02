@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StoreProERP.Helpers;
+using StoreProERP.Reports.Helpers;
 using StoreProERP.Reports.Viewers;
 using StoreProERP.Services.Customers;
 using StoreProERP.Services.DTOs;
+using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Sales;
 using System;
 using System.Collections.Generic;
@@ -26,15 +28,24 @@ namespace StoreProERP.Forms
 
         private List<SaleDto> _sales = new();
 
+
+        private readonly ICurrencyFormatter _currencyFormatter;
+        private readonly InvoiceGenerator _invoiceGenerator;
+
         public SalesListForm(
      ISaleService saleService,
-     ICustomerService customerService)
+     ICustomerService customerService,
+            ICurrencyFormatter currencyFormatter,
+            InvoiceGenerator invoiceGenerator)
         {
             InitializeComponent();
 
             _saleService = saleService;
 
             _customerService = customerService;
+
+            _currencyFormatter = currencyFormatter;
+            _invoiceGenerator = invoiceGenerator;
         }
 
         private async void SalesListForm_Load(
@@ -355,6 +366,8 @@ namespace StoreProERP.Forms
             var invoiceViewer =
                 new InvoiceViewerForm(
                     saleService,
+                    _invoiceGenerator,
+                    _currencyFormatter,
                     SelectedSaleId);
 
             invoiceViewer.MdiParent = MdiParent;

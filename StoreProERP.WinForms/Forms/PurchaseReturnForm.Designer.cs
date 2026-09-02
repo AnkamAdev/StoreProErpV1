@@ -252,7 +252,7 @@
             lblTotalAmount.Name = "lblTotalAmount";
             lblTotalAmount.Size = new Size(275, 32);
             lblTotalAmount.TabIndex = 6;
-            lblTotalAmount.Text = "Total Amount: ₹450.00";
+            lblTotalAmount.Text = "Total Amount: R450.00";
             // 
             // btnSave
             // 

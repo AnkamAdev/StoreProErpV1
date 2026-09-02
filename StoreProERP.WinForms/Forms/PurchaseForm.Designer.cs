@@ -61,6 +61,8 @@
             btnCancelPurchase = new Button();
             btnRefresh = new Button();
             btnClose = new Button();
+            lblPurchaseFrmCurrencySymbol = new Label();
+            lblPurchaseTotalText = new Label();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
             grpPurchaseHeader.SuspendLayout();
@@ -363,6 +365,8 @@
             // 
             // pnlFooter
             // 
+            pnlFooter.Controls.Add(lblPurchaseTotalText);
+            pnlFooter.Controls.Add(lblPurchaseFrmCurrencySymbol);
             pnlFooter.Controls.Add(lblTotalAmount);
             pnlFooter.Location = new Point(21, 925);
             pnlFooter.Margin = new Padding(4, 5, 4, 5);
@@ -375,12 +379,13 @@
             lblTotalAmount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTotalAmount.AutoSize = true;
             lblTotalAmount.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblTotalAmount.Location = new Point(771, 17);
+            lblTotalAmount.Location = new Point(832, 17);
             lblTotalAmount.Margin = new Padding(4, 0, 4, 0);
             lblTotalAmount.Name = "lblTotalAmount";
-            lblTotalAmount.Size = new Size(210, 30);
+            lblTotalAmount.Size = new Size(211, 30);
             lblTotalAmount.TabIndex = 0;
-            lblTotalAmount.Text = "Total :  ₹ 12,500.00";
+            lblTotalAmount.Text = "Total :  R 12,500.00";
+            lblTotalAmount.Click += lblTotalAmount_Click;
             // 
             // pnlActionButtons
             // 
@@ -450,6 +455,30 @@
             btnClose.UseVisualStyleBackColor = true;
             btnClose.Click += btnClose_Click;
             // 
+            // lblPurchaseFrmCurrencySymbol
+            // 
+            lblPurchaseFrmCurrencySymbol.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblPurchaseFrmCurrencySymbol.AutoSize = true;
+            lblPurchaseFrmCurrencySymbol.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblPurchaseFrmCurrencySymbol.Location = new Point(791, 17);
+            lblPurchaseFrmCurrencySymbol.Margin = new Padding(4, 0, 4, 0);
+            lblPurchaseFrmCurrencySymbol.Name = "lblPurchaseFrmCurrencySymbol";
+            lblPurchaseFrmCurrencySymbol.Size = new Size(33, 30);
+            lblPurchaseFrmCurrencySymbol.TabIndex = 2;
+            lblPurchaseFrmCurrencySymbol.Text = "R.";
+            // 
+            // lblPurchaseTotalText
+            // 
+            lblPurchaseTotalText.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblPurchaseTotalText.AutoSize = true;
+            lblPurchaseTotalText.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblPurchaseTotalText.Location = new Point(701, 17);
+            lblPurchaseTotalText.Margin = new Padding(4, 0, 4, 0);
+            lblPurchaseTotalText.Name = "lblPurchaseTotalText";
+            lblPurchaseTotalText.Size = new Size(82, 30);
+            lblPurchaseTotalText.TabIndex = 3;
+            lblPurchaseTotalText.Text = "Total : ";
+            // 
             // PurchaseForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
@@ -516,5 +545,7 @@
         private System.Windows.Forms.Button btnCancelPurchase;
         private System.Windows.Forms.Button btnRefresh;
         private System.Windows.Forms.Button btnClose;
+        private Label lblPurchaseTotalText;
+        private Label lblPurchaseFrmCurrencySymbol;
     }
 }

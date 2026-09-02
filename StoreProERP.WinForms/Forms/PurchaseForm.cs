@@ -1,4 +1,5 @@
 ﻿using StoreProERP.Helpers;
+using StoreProERP.Infrastructure.Configuration;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
@@ -22,7 +23,7 @@ namespace StoreProERP.Forms
         private readonly ISupplierService _supplierService;
 
         private readonly IProductService _productService;
-
+        private readonly ICurrencyFormatter _currencyFormatter;
         private readonly BindingSource _bindingSource = new();
 
         private readonly List<PurchaseDetailDto> _details = new();
@@ -36,7 +37,8 @@ namespace StoreProERP.Forms
         public PurchaseForm(
             IPurchaseService purchaseService,
             ISupplierService supplierService,
-            IProductService productService)
+            IProductService productService, 
+            ICurrencyFormatter currencyFormatter)
         {
             InitializeComponent();
 
@@ -45,11 +47,16 @@ namespace StoreProERP.Forms
             _supplierService = supplierService;
 
             _productService = productService;
+
+            _currencyFormatter = currencyFormatter;
+            
+            lblPurchaseFrmCurrencySymbol.Text = _currencyFormatter.CurrencySymbol;
+
         }
 
         private async void PurchaseForm_Load(object sender, EventArgs e)
         {
-           // MessageBox.Show(GetHashCode().ToString());
+            // MessageBox.Show(GetHashCode().ToString());
 
             dgvPurchaseDetails.DataError += dgvPurchaseDetails_DataError;
             _bindingSource.DataSource = _details;
@@ -67,8 +74,8 @@ namespace StoreProERP.Forms
             else
             {
                 await LoadPurchaseDataAsync();
-
                 SetViewMode();
+                ConfigureGrid();
             }
         }
 
@@ -187,6 +194,9 @@ namespace StoreProERP.Forms
             dgvPurchaseDetails.Columns[nameof(PurchaseDetailDto.LineTotal)]
                               .HeaderText = "Line Total";
 
+
+            if (_formMode == FormMode.View)
+                return;
 
             //add remove button column if it doesn't exist
             if (!dgvPurchaseDetails.Columns.Contains("Remove"))
@@ -568,6 +578,11 @@ namespace StoreProERP.Forms
         }
 
         private void txtRemarks_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblTotalAmount_Click(object sender, EventArgs e)
         {
 
         }

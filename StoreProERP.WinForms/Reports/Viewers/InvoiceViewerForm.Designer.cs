@@ -30,10 +30,10 @@
         {
             webViewInvoice = new Microsoft.Web.WebView2.WinForms.WebView2();
             btnPrint = new Button();
-            groupBox1 = new GroupBox();
+            grpBoxPrintSalesInvoice = new GroupBox();
             btnSavePdf = new Button();
             ((System.ComponentModel.ISupportInitialize)webViewInvoice).BeginInit();
-            groupBox1.SuspendLayout();
+            grpBoxPrintSalesInvoice.SuspendLayout();
             SuspendLayout();
             // 
             // webViewInvoice
@@ -51,7 +51,7 @@
             // 
             // btnPrint
             // 
-            btnPrint.Location = new Point(120, 12);
+            btnPrint.Location = new Point(163, 11);
             btnPrint.Name = "btnPrint";
             btnPrint.Size = new Size(126, 34);
             btnPrint.TabIndex = 1;
@@ -59,21 +59,21 @@
             btnPrint.UseVisualStyleBackColor = true;
             btnPrint.Click += btnPrint_Click;
             // 
-            // groupBox1
+            // grpBoxPrintSalesInvoice
             // 
-            groupBox1.Controls.Add(btnSavePdf);
-            groupBox1.Controls.Add(btnPrint);
-            groupBox1.Dock = DockStyle.Top;
-            groupBox1.Location = new Point(0, 0);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(800, 51);
-            groupBox1.TabIndex = 2;
-            groupBox1.TabStop = false;
-            groupBox1.Text = "groupBox1";
+            grpBoxPrintSalesInvoice.Controls.Add(btnSavePdf);
+            grpBoxPrintSalesInvoice.Controls.Add(btnPrint);
+            grpBoxPrintSalesInvoice.Dock = DockStyle.Top;
+            grpBoxPrintSalesInvoice.Location = new Point(0, 0);
+            grpBoxPrintSalesInvoice.Name = "grpBoxPrintSalesInvoice";
+            grpBoxPrintSalesInvoice.Size = new Size(800, 51);
+            grpBoxPrintSalesInvoice.TabIndex = 2;
+            grpBoxPrintSalesInvoice.TabStop = false;
+            grpBoxPrintSalesInvoice.Text = "Print Sale Invoice";
             // 
             // btnSavePdf
             // 
-            btnSavePdf.Location = new Point(307, 17);
+            btnSavePdf.Location = new Point(362, 11);
             btnSavePdf.Name = "btnSavePdf";
             btnSavePdf.Size = new Size(134, 34);
             btnSavePdf.TabIndex = 2;
@@ -86,7 +86,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 587);
-            Controls.Add(groupBox1);
+            Controls.Add(grpBoxPrintSalesInvoice);
             Controls.Add(webViewInvoice);
             Name = "InvoiceViewerForm";
             StartPosition = FormStartPosition.CenterParent;
@@ -94,7 +94,7 @@
             WindowState = FormWindowState.Maximized;
             Load += InvoiceViewerForm_Load;
             ((System.ComponentModel.ISupportInitialize)webViewInvoice).EndInit();
-            groupBox1.ResumeLayout(false);
+            grpBoxPrintSalesInvoice.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -102,7 +102,7 @@
 
         private Microsoft.Web.WebView2.WinForms.WebView2 webViewInvoice;
         private Button btnPrint;
-        private GroupBox groupBox1;
+        private GroupBox grpBoxPrintSalesInvoice;
         private Button btnSavePdf;
     }
 }

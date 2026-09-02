@@ -1,7 +1,9 @@
 ﻿using StoreProERP.Helpers;
+using StoreProERP.Reports.Helpers;
 using StoreProERP.Reports.Viewers;
 using StoreProERP.Services.Customers;
 using StoreProERP.Services.DTOs;
+using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Products;
 using StoreProERP.Services.Sales;
 using StoreProERP.Shared.Enums;
@@ -29,13 +31,17 @@ namespace StoreProERP.Forms
 
         private int _saleId;
 
-        private FormMode _formMode = FormMode.Add;
-        private int _selectedSaleId = 0;
+        private FormMode _formMode = FormMode.Add; 
+
+        private readonly ICurrencyFormatter _currencyFormatter;
+        private readonly InvoiceGenerator _invoiceGenerator;
 
         public SalesForm(
            ISaleService saleService,
            ICustomerService customerService,
-           IProductService productService)
+           IProductService productService,
+            ICurrencyFormatter currencyFormatter,
+            InvoiceGenerator invoiceGenerator)
         {
             InitializeComponent();
 
@@ -44,6 +50,10 @@ namespace StoreProERP.Forms
             _customerService = customerService;
 
             _productService = productService;
+            _currencyFormatter = currencyFormatter;
+            _invoiceGenerator = invoiceGenerator;
+
+            lblSaleEntryCurrencySymbol.Text =   _currencyFormatter.CurrencySymbol;
         }
 
         private async void SalesForm_Load(
@@ -407,9 +417,8 @@ namespace StoreProERP.Forms
 
         private void CalculateGrandTotal()
         {
-            lblGrandTotal.Text =
-                _details.Sum(x => x.LineTotal)
-                        .ToString("0.00");
+            lblGrandTotal.Text = NumericHelper.FormatMoney(
+                _details.Sum(x => x.LineTotal));
         }
 
         private void ClearProductEntry()
@@ -452,7 +461,10 @@ namespace StoreProERP.Forms
             var invoiceViewer =
                 new InvoiceViewerForm(
                     _saleService,
-                    saleId);
+                    _invoiceGenerator,
+                    _currencyFormatter,
+                    saleId
+                    );
 
             invoiceViewer.ShowDialog();
 

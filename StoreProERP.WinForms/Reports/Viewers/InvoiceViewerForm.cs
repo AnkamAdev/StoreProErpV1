@@ -1,4 +1,5 @@
-﻿using StoreProERP.Reports.Helpers;
+﻿using StoreProERP.Infrastructure.Configuration;
+using StoreProERP.Reports.Helpers;
 using StoreProERP.Services.DTOs;
 using StoreProERP.Services.Interfaces;
 using StoreProERP.Services.Sales;
@@ -11,13 +12,20 @@ public partial class InvoiceViewerForm : Form
 
     private readonly int _saleId;
 
+    private readonly InvoiceGenerator _invoiceGenerator;
+    private readonly ICurrencyFormatter _currencyFormatter;
+
     public InvoiceViewerForm(
         ISaleService saleService,
+        InvoiceGenerator invoiceGenerator,
+        ICurrencyFormatter currencyFormatter,
         int saleId)
     {
         InitializeComponent();
 
         _saleService = saleService;
+        _invoiceGenerator = invoiceGenerator;
+        _currencyFormatter = currencyFormatter;
         _saleId = saleId;
     }
 
@@ -55,9 +63,11 @@ public partial class InvoiceViewerForm : Form
                     "StoreProERP.Reports.Templates.SalesInvoice.html");
 
             string html =
-                InvoiceGenerator.GenerateHtml(
+                _invoiceGenerator.GenerateHtml(
                     template,
-                    invoice);
+                    invoice, 
+                    _currencyFormatter);
+
 
             await webViewInvoice.EnsureCoreWebView2Async();
 

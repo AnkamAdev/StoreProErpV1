@@ -312,9 +312,9 @@
             lblTotalAmount.Location = new Point(700, 737);
             lblTotalAmount.Margin = new Padding(4, 0, 4, 0);
             lblTotalAmount.Name = "lblTotalAmount";
-            lblTotalAmount.Size = new Size(160, 30);
+            lblTotalAmount.Size = new Size(161, 30);
             lblTotalAmount.TabIndex = 17;
-            lblTotalAmount.Text = "Total: ₹450.00";
+            lblTotalAmount.Text = "Total: R450.00";
             // 
             // btnSave
             // 
@@ -373,6 +373,7 @@
             Name = "SalesReturnForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Sales Return";
+            WindowState = FormWindowState.Maximized;
             Load += SalesReturnForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvReturnDetails).EndInit();
             ResumeLayout(false);

@@ -107,21 +107,23 @@
             // 
             // changePasswordToolStripMenuItem
             // 
+            changePasswordToolStripMenuItem.Enabled = false;
             changePasswordToolStripMenuItem.Name = "changePasswordToolStripMenuItem";
-            changePasswordToolStripMenuItem.Size = new Size(249, 34);
+            changePasswordToolStripMenuItem.Size = new Size(270, 34);
             changePasswordToolStripMenuItem.Text = "ChangePassword";
             // 
             // logoutToolStripMenuItem
             // 
+            logoutToolStripMenuItem.Enabled = false;
             logoutToolStripMenuItem.Name = "logoutToolStripMenuItem";
-            logoutToolStripMenuItem.Size = new Size(249, 34);
+            logoutToolStripMenuItem.Size = new Size(270, 34);
             logoutToolStripMenuItem.Text = "Logout";
             logoutToolStripMenuItem.Click += logoutToolStripMenuItem_Click;
             // 
             // exitToolStripMenuItem
             // 
             exitToolStripMenuItem.Name = "exitToolStripMenuItem";
-            exitToolStripMenuItem.Size = new Size(249, 34);
+            exitToolStripMenuItem.Size = new Size(270, 34);
             exitToolStripMenuItem.Text = "Exit";
             exitToolStripMenuItem.Click += exitToolStripMenuItem_Click;
             // 
@@ -225,21 +227,21 @@
             // newSaleToolStripMenuItem
             // 
             newSaleToolStripMenuItem.Name = "newSaleToolStripMenuItem";
-            newSaleToolStripMenuItem.Size = new Size(270, 34);
+            newSaleToolStripMenuItem.Size = new Size(249, 34);
             newSaleToolStripMenuItem.Text = "New Sale";
             newSaleToolStripMenuItem.Click += newSaleToolStripMenuItem_Click;
             // 
             // salesListToolStripMenuItem
             // 
             salesListToolStripMenuItem.Name = "salesListToolStripMenuItem";
-            salesListToolStripMenuItem.Size = new Size(270, 34);
+            salesListToolStripMenuItem.Size = new Size(249, 34);
             salesListToolStripMenuItem.Text = "Sales List";
             salesListToolStripMenuItem.Click += salesListToolStripMenuItem_Click;
             // 
             // salesReturnListToolStripMenuItem
             // 
             salesReturnListToolStripMenuItem.Name = "salesReturnListToolStripMenuItem";
-            salesReturnListToolStripMenuItem.Size = new Size(270, 34);
+            salesReturnListToolStripMenuItem.Size = new Size(249, 34);
             salesReturnListToolStripMenuItem.Text = "Sales Returns List";
             salesReturnListToolStripMenuItem.Click += salesReturnsListToolStripMenuItem_Click;
             // 
@@ -247,7 +249,7 @@
             // 
             salesHistoryToolStripMenuItem.Enabled = false;
             salesHistoryToolStripMenuItem.Name = "salesHistoryToolStripMenuItem";
-            salesHistoryToolStripMenuItem.Size = new Size(270, 34);
+            salesHistoryToolStripMenuItem.Size = new Size(249, 34);
             salesHistoryToolStripMenuItem.Text = "Sales History";
             salesHistoryToolStripMenuItem.Click += salesHistoryToolStripMenuItem_Click;
             // 

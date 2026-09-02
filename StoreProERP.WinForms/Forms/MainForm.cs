@@ -352,21 +352,6 @@ namespace StoreProERP.Forms
             form.ShowDialog(this);
         }
 
-        private void testInvoiceToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            var saleService =
-    Program.AppHost!
-        .Services
-        .GetRequiredService<ISaleService>();
-
-            var form =
-                new InvoiceViewerForm(
-                    saleService,
-                    1);
-
-            form.ShowDialog();
-        }
-
         private void stockOverviewToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var form =

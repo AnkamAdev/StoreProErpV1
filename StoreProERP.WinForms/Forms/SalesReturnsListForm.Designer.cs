@@ -263,6 +263,7 @@
             Name = "SalesReturnsListForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Sales Returns";
+            WindowState = FormWindowState.Maximized;
             Load += SalesReturnsListForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvSalesReturns).EndInit();
             ResumeLayout(false);
