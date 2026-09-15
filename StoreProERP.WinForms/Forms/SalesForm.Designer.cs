@@ -28,11 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             pnlTopHeader = new Panel();
             lblHeaderTitle = new Label();
             pnlMainContainer = new Panel();
+            lblSaleEntryCurrencySymbol = new Label();
             lblGrandTotalText = new Label();
             lblSaleNo = new Label();
             txtSaleNo = new TextBox();
@@ -58,7 +59,6 @@
             btnSave = new Button();
             btnCancelSale = new Button();
             btnClose = new Button();
-            lblSaleEntryCurrencySymbol = new Label();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
             grpProduct.SuspendLayout();
@@ -116,6 +116,16 @@
             pnlMainContainer.Size = new Size(834, 1077);
             pnlMainContainer.TabIndex = 101;
             // 
+            // lblSaleEntryCurrencySymbol
+            // 
+            lblSaleEntryCurrencySymbol.AutoSize = true;
+            lblSaleEntryCurrencySymbol.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblSaleEntryCurrencySymbol.Location = new Point(318, 896);
+            lblSaleEntryCurrencySymbol.Name = "lblSaleEntryCurrencySymbol";
+            lblSaleEntryCurrencySymbol.Size = new Size(29, 25);
+            lblSaleEntryCurrencySymbol.TabIndex = 16;
+            lblSaleEntryCurrencySymbol.Text = "R.";
+            // 
             // lblGrandTotalText
             // 
             lblGrandTotalText.AutoSize = true;
@@ -143,7 +153,7 @@
             txtSaleNo.Margin = new Padding(4, 5, 4, 5);
             txtSaleNo.Name = "txtSaleNo";
             txtSaleNo.ReadOnly = true;
-            txtSaleNo.Size = new Size(170, 31);
+            txtSaleNo.Size = new Size(355, 31);
             txtSaleNo.TabIndex = 0;
             // 
             // lblSaleDate
@@ -201,7 +211,8 @@
             txtInvoiceNo.Location = new Point(164, 188);
             txtInvoiceNo.Margin = new Padding(4, 5, 4, 5);
             txtInvoiceNo.Name = "txtInvoiceNo";
-            txtInvoiceNo.Size = new Size(213, 31);
+            txtInvoiceNo.ReadOnly = true;
+            txtInvoiceNo.Size = new Size(355, 31);
             txtInvoiceNo.TabIndex = 3;
             // 
             // lblRemarks
@@ -315,23 +326,23 @@
             // 
             dgvSaleDetails.AllowUserToAddRows = false;
             dgvSaleDetails.BackgroundColor = Color.White;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = SystemColors.Control;
-            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            dgvSaleDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = SystemColors.Control;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgvSaleDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvSaleDetails.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.BackColor = SystemColors.Window;
-            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle4.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
-            dgvSaleDetails.DefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = SystemColors.Window;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+            dgvSaleDetails.DefaultCellStyle = dataGridViewCellStyle2;
             dgvSaleDetails.Location = new Point(29, 610);
             dgvSaleDetails.Margin = new Padding(4, 5, 4, 5);
             dgvSaleDetails.Name = "dgvSaleDetails";
@@ -395,16 +406,6 @@
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
             btnClose.Click += btnClose_Click;
-            // 
-            // lblSaleEntryCurrencySymbol
-            // 
-            lblSaleEntryCurrencySymbol.AutoSize = true;
-            lblSaleEntryCurrencySymbol.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblSaleEntryCurrencySymbol.Location = new Point(318, 896);
-            lblSaleEntryCurrencySymbol.Name = "lblSaleEntryCurrencySymbol";
-            lblSaleEntryCurrencySymbol.Size = new Size(29, 25);
-            lblSaleEntryCurrencySymbol.TabIndex = 16;
-            lblSaleEntryCurrencySymbol.Text = "R.";
             // 
             // SalesForm
             // 

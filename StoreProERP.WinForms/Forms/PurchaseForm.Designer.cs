@@ -54,6 +54,8 @@
             grpGridDetails = new GroupBox();
             dgvPurchaseDetails = new DataGridView();
             pnlFooter = new Panel();
+            lblPurchaseTotalText = new Label();
+            lblPurchaseFrmCurrencySymbol = new Label();
             lblTotalAmount = new Label();
             pnlActionButtons = new Panel();
             btnNew = new Button();
@@ -61,8 +63,6 @@
             btnCancelPurchase = new Button();
             btnRefresh = new Button();
             btnClose = new Button();
-            lblPurchaseFrmCurrencySymbol = new Label();
-            lblPurchaseTotalText = new Label();
             pnlTopHeader.SuspendLayout();
             pnlMainContainer.SuspendLayout();
             grpPurchaseHeader.SuspendLayout();
@@ -187,7 +187,7 @@
             // lblSupplier
             // 
             lblSupplier.AutoSize = true;
-            lblSupplier.Location = new Point(21, 97);
+            lblSupplier.Location = new Point(21, 95);
             lblSupplier.Margin = new Padding(4, 0, 4, 0);
             lblSupplier.Name = "lblSupplier";
             lblSupplier.Size = new Size(121, 25);
@@ -206,13 +206,12 @@
             // 
             // lblInvoiceNo
             // 
-            lblInvoiceNo.AutoSize = true;
-            lblInvoiceNo.Location = new Point(21, 152);
+            lblInvoiceNo.Location = new Point(20, 129);
             lblInvoiceNo.Margin = new Padding(4, 0, 4, 0);
             lblInvoiceNo.Name = "lblInvoiceNo";
-            lblInvoiceNo.Size = new Size(121, 25);
+            lblInvoiceNo.Size = new Size(128, 55);
             lblInvoiceNo.TabIndex = 13;
-            lblInvoiceNo.Text = "Invoice No    :";
+            lblInvoiceNo.Text = "Supplier Invoice No    :";
             // 
             // txtInvoiceNo
             // 
@@ -374,6 +373,30 @@
             pnlFooter.Size = new Size(1057, 67);
             pnlFooter.TabIndex = 3;
             // 
+            // lblPurchaseTotalText
+            // 
+            lblPurchaseTotalText.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblPurchaseTotalText.AutoSize = true;
+            lblPurchaseTotalText.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblPurchaseTotalText.Location = new Point(701, 17);
+            lblPurchaseTotalText.Margin = new Padding(4, 0, 4, 0);
+            lblPurchaseTotalText.Name = "lblPurchaseTotalText";
+            lblPurchaseTotalText.Size = new Size(82, 30);
+            lblPurchaseTotalText.TabIndex = 3;
+            lblPurchaseTotalText.Text = "Total : ";
+            // 
+            // lblPurchaseFrmCurrencySymbol
+            // 
+            lblPurchaseFrmCurrencySymbol.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblPurchaseFrmCurrencySymbol.AutoSize = true;
+            lblPurchaseFrmCurrencySymbol.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblPurchaseFrmCurrencySymbol.Location = new Point(791, 17);
+            lblPurchaseFrmCurrencySymbol.Margin = new Padding(4, 0, 4, 0);
+            lblPurchaseFrmCurrencySymbol.Name = "lblPurchaseFrmCurrencySymbol";
+            lblPurchaseFrmCurrencySymbol.Size = new Size(33, 30);
+            lblPurchaseFrmCurrencySymbol.TabIndex = 2;
+            lblPurchaseFrmCurrencySymbol.Text = "R.";
+            // 
             // lblTotalAmount
             // 
             lblTotalAmount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -454,30 +477,6 @@
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
             btnClose.Click += btnClose_Click;
-            // 
-            // lblPurchaseFrmCurrencySymbol
-            // 
-            lblPurchaseFrmCurrencySymbol.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblPurchaseFrmCurrencySymbol.AutoSize = true;
-            lblPurchaseFrmCurrencySymbol.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblPurchaseFrmCurrencySymbol.Location = new Point(791, 17);
-            lblPurchaseFrmCurrencySymbol.Margin = new Padding(4, 0, 4, 0);
-            lblPurchaseFrmCurrencySymbol.Name = "lblPurchaseFrmCurrencySymbol";
-            lblPurchaseFrmCurrencySymbol.Size = new Size(33, 30);
-            lblPurchaseFrmCurrencySymbol.TabIndex = 2;
-            lblPurchaseFrmCurrencySymbol.Text = "R.";
-            // 
-            // lblPurchaseTotalText
-            // 
-            lblPurchaseTotalText.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblPurchaseTotalText.AutoSize = true;
-            lblPurchaseTotalText.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblPurchaseTotalText.Location = new Point(701, 17);
-            lblPurchaseTotalText.Margin = new Padding(4, 0, 4, 0);
-            lblPurchaseTotalText.Name = "lblPurchaseTotalText";
-            lblPurchaseTotalText.Size = new Size(82, 30);
-            lblPurchaseTotalText.TabIndex = 3;
-            lblPurchaseTotalText.Text = "Total : ";
             // 
             // PurchaseForm
             // 

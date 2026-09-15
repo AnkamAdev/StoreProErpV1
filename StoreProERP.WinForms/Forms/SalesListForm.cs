@@ -28,6 +28,8 @@ namespace StoreProERP.Forms
 
         private List<SaleDto> _sales = new();
 
+        private readonly IEmailService _emailService;
+
 
         private readonly ICurrencyFormatter _currencyFormatter;
         private readonly InvoiceGenerator _invoiceGenerator;
@@ -36,7 +38,8 @@ namespace StoreProERP.Forms
      ISaleService saleService,
      ICustomerService customerService,
             ICurrencyFormatter currencyFormatter,
-            InvoiceGenerator invoiceGenerator)
+            InvoiceGenerator invoiceGenerator,
+            IEmailService emailService)
         {
             InitializeComponent();
 
@@ -46,6 +49,7 @@ namespace StoreProERP.Forms
 
             _currencyFormatter = currencyFormatter;
             _invoiceGenerator = invoiceGenerator;
+            _emailService = emailService;
         }
 
         private async void SalesListForm_Load(
@@ -368,6 +372,7 @@ namespace StoreProERP.Forms
                     saleService,
                     _invoiceGenerator,
                     _currencyFormatter,
+                    _emailService,
                     SelectedSaleId);
 
             invoiceViewer.MdiParent = MdiParent;

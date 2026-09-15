@@ -283,15 +283,25 @@ public class PurchaseService : IPurchaseService
         }
     }
 
-    // Methods go here...
-    public async Task<ServiceResult<string>> GeneratePurchaseNumberAsync()
+    // Methods go here...   
+
+    public Task<ServiceResult<string>> GeneratePurchaseNumberAsync()
     {
-        await using var context = await _contextFactory.CreateDbContextAsync();
-        int count = await context.Purchases.CountAsync();
+        try
+        {
+            string purchaseNo =
+                $"PI-{DateTime.Now:yyyyMMdd-HHmmss-fff}";
 
-        string number = $"PUR{(count + 1):000000}";
-
-        return ServiceResult<string>.Ok(number);
+            return Task.FromResult(
+                ServiceResult<string>.Ok(
+                    purchaseNo));
+        }
+        catch (Exception ex)
+        {
+            return Task.FromResult(
+                ServiceResult<string>.Fail(
+                    ex.Message));
+        }
     }
 
     public async Task<ServiceResult<List<PurchaseDto>>> GetAllAsync()

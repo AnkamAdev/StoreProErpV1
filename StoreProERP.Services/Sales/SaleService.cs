@@ -34,15 +34,34 @@ public class SaleService : ISaleService
     //    return ServiceResult<string>.Ok(saleNo);
     //}
 
-    public async Task<ServiceResult<string>> GenerateSaleNumberAsync()
+    //public async Task<ServiceResult<string>> GenerateSaleNumberAsync()
+    //{
+    //    await using var context = await _contextFactory.CreateDbContextAsync();
+
+    //    int count = await context.Sales.CountAsync();
+
+    //    string number = $"SAL{(count + 1):000000}";
+
+    //    return ServiceResult<string>.Ok(number);
+    //}
+
+    public Task<ServiceResult<string>> GenerateSaleNumberAsync()
     {
-        await using var context = await _contextFactory.CreateDbContextAsync();
+        try
+        {
+            string saleNo =
+                $"SI-{DateTime.Now:yyyyMMdd-HHmmss-fff}";
 
-        int count = await context.Sales.CountAsync();
-
-        string number = $"SAL{(count + 1):000000}";
-
-        return ServiceResult<string>.Ok(number);
+            return Task.FromResult(
+                ServiceResult<string>.Ok(
+                    saleNo));
+        }
+        catch (Exception ex)
+        {
+            return Task.FromResult(
+                ServiceResult<string>.Fail(
+                    ex.Message));
+        }
     }
 
     public async Task<ServiceResult<int>> AddAsync(SaleDto dto)
@@ -68,7 +87,7 @@ public class SaleService : ISaleService
                 SaleNo = dto.SaleNo,
                 SaleDate = dto.SaleDate,
                 CustomerId = dto.CustomerId,
-                InvoiceNo = dto.InvoiceNo,
+                InvoiceNo = dto.SaleNo,
                 Remarks = dto.Remarks,
                 TotalAmount = dto.TotalAmount,
                 IsCancelled = false
@@ -182,7 +201,7 @@ public class SaleService : ISaleService
                 SaleDate = x.SaleDate,
                 CustomerId = x.CustomerId,
                 CustomerName = x.Customer.CustomerName,
-                InvoiceNo = x.InvoiceNo,
+                InvoiceNo = x.SaleNo,
                 TotalAmount = x.TotalAmount,
                 Remarks = x.Remarks,
                 IsCancelled = x.IsCancelled
@@ -192,11 +211,11 @@ public class SaleService : ISaleService
         return ServiceResult<List<SaleDto>>.Ok(sales);
     }
 
-    public async Task<ServiceResult<SaleDto>>GetByIdAsync(int saleId)
+    public async Task<ServiceResult<SaleDto>> GetByIdAsync(int saleId)
     {
         try
         {
-            await using var context =    await _contextFactory.CreateDbContextAsync();
+            await using var context = await _contextFactory.CreateDbContextAsync();
 
             var sale = await context.Sales
                 .Include(x => x.Customer)
@@ -217,7 +236,7 @@ public class SaleService : ISaleService
                 SaleDate = sale.SaleDate,
                 CustomerId = sale.CustomerId,
                 CustomerName = sale.Customer.CustomerName,
-                InvoiceNo = sale.InvoiceNo,
+                InvoiceNo = sale.SaleNo,
                 TotalAmount = sale.TotalAmount,
                 Remarks = sale.Remarks,
                 IsCancelled = sale.IsCancelled
@@ -311,7 +330,7 @@ public class SaleService : ISaleService
                     SaleDate = x.SaleDate,
                     CustomerId = x.CustomerId,
                     CustomerName = x.Customer.CustomerName,
-                    InvoiceNo = x.InvoiceNo,
+                    InvoiceNo = x.SaleNo,
                     TotalAmount = x.TotalAmount,
                     Remarks = x.Remarks,
                     IsCancelled = x.IsCancelled
@@ -466,8 +485,13 @@ public class SaleService : ISaleService
 
                 InvoiceDate = sale.SaleDate,
 
-                CustomerName = sale.Customer?.CustomerName
-                               ?? "Cash Customer",
+                CustomerName = sale.Customer?.CustomerName ?? "Cash Customer",
+
+                CustomerEmail = sale.Customer?.Email ?? string.Empty,
+
+                CustomerPhone = sale.Customer?.MobileNo ?? string.Empty,
+
+                CustomerAddress = sale.Customer?.AddressLine1 ?? string.Empty,
 
                 GrandTotal = sale.TotalAmount
             };

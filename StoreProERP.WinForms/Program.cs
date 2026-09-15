@@ -8,6 +8,7 @@ using StoreProERP.Forms;
 using StoreProERP.Forms.Master;
 using StoreProERP.Infrastructure.Configuration;
 using StoreProERP.Infrastructure.Database;
+using StoreProERP.Infrastructure.Email;
 using StoreProERP.Infrastructure.Logging;
 using StoreProERP.Services.Authentication;
 using StoreProERP.Services.DependencyInjection;
@@ -28,15 +29,38 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
+        FileLogger.LogMessage(
+    "StorePro ERP application started.");
 
         // Configure exception handling FIRST
         Application.SetUnhandledExceptionMode(
-            UnhandledExceptionMode.CatchException);
+     UnhandledExceptionMode.CatchException);
 
-        Application.ThreadException += Application_ThreadException;
+        Application.ThreadException +=
+            Application_ThreadException;
 
         AppDomain.CurrentDomain.UnhandledException +=
             CurrentDomain_UnhandledException;
+
+        TaskScheduler.UnobservedTaskException +=
+            (sender, e) =>
+            {
+                FileLogger.Log(e.Exception);
+
+                FileLogger.LogMessage(
+                    "TaskScheduler.UnobservedTaskException fired.");
+
+                e.SetObserved();
+            };
+
+        AppDomain.CurrentDomain.ProcessExit +=
+            (sender, e) =>
+            {
+                FileLogger.LogMessage(
+                    "ProcessExit event fired.");
+            };
+
+        ///////////////////////////
 
         SplashForm splash = new();
 
@@ -67,6 +91,8 @@ internal static class Program
 
                 services.Configure<RegionalSettings>(
                     context.Configuration.GetSection(RegionalSettings.SectionName));
+                services.Configure<EmailSettings>(
+                    context.Configuration.GetSection(EmailSettings.SectionName));
 
                 services.AddSingleton<ICurrencyFormatter, CurrencyFormatter>();
 
@@ -76,6 +102,7 @@ internal static class Program
                 services.AddSingleton<DatabaseSettingsService>();
                 services.AddSingleton<DatabaseMaintenanceService>();
                 services.AddScoped<DatabaseInitializationService>();
+                services.AddSingleton<IEmailService, EmailService>();
 
             })
             .Build();
@@ -124,6 +151,8 @@ internal static class Program
         splash.Dispose();
 
         Application.Run(loginForm);
+        FileLogger.LogMessage(
+    "Application.Run returned. StorePro ERP is exiting.");
     }
 
 

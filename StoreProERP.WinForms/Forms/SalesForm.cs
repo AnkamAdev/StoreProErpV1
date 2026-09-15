@@ -1,4 +1,5 @@
 ﻿using StoreProERP.Helpers;
+using StoreProERP.Infrastructure.Email;
 using StoreProERP.Reports.Helpers;
 using StoreProERP.Reports.Viewers;
 using StoreProERP.Services.Customers;
@@ -35,13 +36,15 @@ namespace StoreProERP.Forms
 
         private readonly ICurrencyFormatter _currencyFormatter;
         private readonly InvoiceGenerator _invoiceGenerator;
+        private readonly IEmailService _emailService;
 
         public SalesForm(
            ISaleService saleService,
            ICustomerService customerService,
            IProductService productService,
             ICurrencyFormatter currencyFormatter,
-            InvoiceGenerator invoiceGenerator)
+            InvoiceGenerator invoiceGenerator,
+         IEmailService emailService)
         {
             InitializeComponent();
 
@@ -52,6 +55,7 @@ namespace StoreProERP.Forms
             _productService = productService;
             _currencyFormatter = currencyFormatter;
             _invoiceGenerator = invoiceGenerator;
+            _emailService =   emailService;
 
             lblSaleEntryCurrencySymbol.Text =   _currencyFormatter.CurrencySymbol;
         }
@@ -129,11 +133,13 @@ namespace StoreProERP.Forms
                 await _saleService.GenerateSaleNumberAsync();
 
             if (number.Success)
+            {
                 txtSaleNo.Text = number.Data;
+                txtInvoiceNo.Text = number.Data;
+            }
+    
 
-            dtpSaleDate.Value = DateTime.Today;
-
-            txtInvoiceNo.Clear();
+            dtpSaleDate.Value = DateTime.Today;            
 
             txtRemarks.Clear();
 
@@ -336,7 +342,7 @@ namespace StoreProERP.Forms
 
                 CustomerId = (int)cmbCustomer.SelectedValue,
 
-                InvoiceNo = txtInvoiceNo.Text.Trim(),
+                InvoiceNo = txtSaleNo.Text.Trim(),
 
                 Remarks = txtRemarks.Text.Trim(),
 
@@ -463,6 +469,7 @@ namespace StoreProERP.Forms
                     _saleService,
                     _invoiceGenerator,
                     _currencyFormatter,
+                    _emailService,
                     saleId
                     );
 
@@ -522,7 +529,7 @@ namespace StoreProERP.Forms
 
             dtpSaleDate.Value = dto.SaleDate;
 
-            txtInvoiceNo.Text = dto.InvoiceNo;
+            txtInvoiceNo.Text = dto.SaleNo;
 
             txtRemarks.Text = dto.Remarks;
 

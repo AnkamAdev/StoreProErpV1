@@ -31,6 +31,7 @@
             webViewInvoice = new Microsoft.Web.WebView2.WinForms.WebView2();
             btnPrint = new Button();
             grpBoxPrintSalesInvoice = new GroupBox();
+            btnEmailInvoice = new Button();
             btnSavePdf = new Button();
             ((System.ComponentModel.ISupportInitialize)webViewInvoice).BeginInit();
             grpBoxPrintSalesInvoice.SuspendLayout();
@@ -61,6 +62,7 @@
             // 
             // grpBoxPrintSalesInvoice
             // 
+            grpBoxPrintSalesInvoice.Controls.Add(btnEmailInvoice);
             grpBoxPrintSalesInvoice.Controls.Add(btnSavePdf);
             grpBoxPrintSalesInvoice.Controls.Add(btnPrint);
             grpBoxPrintSalesInvoice.Dock = DockStyle.Top;
@@ -70,6 +72,16 @@
             grpBoxPrintSalesInvoice.TabIndex = 2;
             grpBoxPrintSalesInvoice.TabStop = false;
             grpBoxPrintSalesInvoice.Text = "Print Sale Invoice";
+            // 
+            // btnEmailInvoice
+            // 
+            btnEmailInvoice.Location = new Point(534, 11);
+            btnEmailInvoice.Name = "btnEmailInvoice";
+            btnEmailInvoice.Size = new Size(112, 34);
+            btnEmailInvoice.TabIndex = 3;
+            btnEmailInvoice.Text = "Email Invoice";
+            btnEmailInvoice.UseVisualStyleBackColor = true;
+            btnEmailInvoice.Click += btnEmailInvoice_Click;
             // 
             // btnSavePdf
             // 
@@ -92,6 +104,7 @@
             StartPosition = FormStartPosition.CenterParent;
             Text = "Sales Invoice Preview";
             WindowState = FormWindowState.Maximized;
+            FormClosing += InvoiceViewerForm_FormClosing;
             Load += InvoiceViewerForm_Load;
             ((System.ComponentModel.ISupportInitialize)webViewInvoice).EndInit();
             grpBoxPrintSalesInvoice.ResumeLayout(false);
@@ -104,5 +117,6 @@
         private Button btnPrint;
         private GroupBox grpBoxPrintSalesInvoice;
         private Button btnSavePdf;
+        private Button btnEmailInvoice;
     }
 }
