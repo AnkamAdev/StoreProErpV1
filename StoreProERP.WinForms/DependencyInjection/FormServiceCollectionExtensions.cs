@@ -2,6 +2,7 @@
 using StoreProERP.Forms;
 using StoreProERP.Forms.Master;
 using StoreProERP.Reports.Helpers;
+using StoreProERP.Services.Users;
 
 public static class FormServiceCollectionExtensions
 {
@@ -29,6 +30,8 @@ public static class FormServiceCollectionExtensions
         services.AddTransient<PurchaseReturnsListForm>();
         services.AddTransient<SalesReturnsListForm>();
         services.AddTransient<StockMovementListForm>();
+        services.AddTransient<IUserService, UserService>();
+        services.AddTransient<UsersForm>();
 
         services.AddSingleton<InvoiceGenerator>();
 

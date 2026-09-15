@@ -426,5 +426,17 @@ namespace StoreProERP.Forms
         {
 
         }
+
+        private void usersToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+             var form =
+                Program.AppHost!
+                    .Services
+                    .GetRequiredService<UsersForm>();
+
+            form.MdiParent = this;
+
+            form.Show();
+        }
     }
 }

@@ -109,21 +109,21 @@
             // 
             changePasswordToolStripMenuItem.Enabled = false;
             changePasswordToolStripMenuItem.Name = "changePasswordToolStripMenuItem";
-            changePasswordToolStripMenuItem.Size = new Size(270, 34);
+            changePasswordToolStripMenuItem.Size = new Size(249, 34);
             changePasswordToolStripMenuItem.Text = "ChangePassword";
             // 
             // logoutToolStripMenuItem
             // 
             logoutToolStripMenuItem.Enabled = false;
             logoutToolStripMenuItem.Name = "logoutToolStripMenuItem";
-            logoutToolStripMenuItem.Size = new Size(270, 34);
+            logoutToolStripMenuItem.Size = new Size(249, 34);
             logoutToolStripMenuItem.Text = "Logout";
             logoutToolStripMenuItem.Click += logoutToolStripMenuItem_Click;
             // 
             // exitToolStripMenuItem
             // 
             exitToolStripMenuItem.Name = "exitToolStripMenuItem";
-            exitToolStripMenuItem.Size = new Size(270, 34);
+            exitToolStripMenuItem.Size = new Size(249, 34);
             exitToolStripMenuItem.Text = "Exit";
             exitToolStripMenuItem.Click += exitToolStripMenuItem_Click;
             // 
@@ -137,48 +137,49 @@
             // categoriesToolStripMenuItem
             // 
             categoriesToolStripMenuItem.Name = "categoriesToolStripMenuItem";
-            categoriesToolStripMenuItem.Size = new Size(199, 34);
+            categoriesToolStripMenuItem.Size = new Size(270, 34);
             categoriesToolStripMenuItem.Text = "Categories";
             categoriesToolStripMenuItem.Click += categoriesToolStripMenuItem_Click;
             // 
             // productsToolStripMenuItem
             // 
             productsToolStripMenuItem.Name = "productsToolStripMenuItem";
-            productsToolStripMenuItem.Size = new Size(199, 34);
+            productsToolStripMenuItem.Size = new Size(270, 34);
             productsToolStripMenuItem.Text = "Products";
             productsToolStripMenuItem.Click += productsToolStripMenuItem_Click;
             // 
             // customersToolStripMenuItem
             // 
             customersToolStripMenuItem.Name = "customersToolStripMenuItem";
-            customersToolStripMenuItem.Size = new Size(199, 34);
+            customersToolStripMenuItem.Size = new Size(270, 34);
             customersToolStripMenuItem.Text = "Customers";
             customersToolStripMenuItem.Click += customersToolStripMenuItem_Click;
             // 
             // suppliersToolStripMenuItem
             // 
             suppliersToolStripMenuItem.Name = "suppliersToolStripMenuItem";
-            suppliersToolStripMenuItem.Size = new Size(199, 34);
+            suppliersToolStripMenuItem.Size = new Size(270, 34);
             suppliersToolStripMenuItem.Text = "Suppliers";
             suppliersToolStripMenuItem.Click += suppliersToolStripMenuItem_Click;
             // 
             // usersToolStripMenuItem
             // 
             usersToolStripMenuItem.Name = "usersToolStripMenuItem";
-            usersToolStripMenuItem.Size = new Size(199, 34);
+            usersToolStripMenuItem.Size = new Size(270, 34);
             usersToolStripMenuItem.Text = "Users";
+            usersToolStripMenuItem.Click += usersToolStripMenuItem_Click;
             // 
             // unitsToolStripMenuItem
             // 
             unitsToolStripMenuItem.Name = "unitsToolStripMenuItem";
-            unitsToolStripMenuItem.Size = new Size(199, 34);
+            unitsToolStripMenuItem.Size = new Size(270, 34);
             unitsToolStripMenuItem.Text = "Units";
             unitsToolStripMenuItem.Click += unitsToolStripMenuItem_Click;
             // 
             // brandsToolStripMenuItem
             // 
             brandsToolStripMenuItem.Name = "brandsToolStripMenuItem";
-            brandsToolStripMenuItem.Size = new Size(199, 34);
+            brandsToolStripMenuItem.Size = new Size(270, 34);
             brandsToolStripMenuItem.Text = "Brands";
             brandsToolStripMenuItem.Click += brandsToolStripMenuItem_Click;
             // 
