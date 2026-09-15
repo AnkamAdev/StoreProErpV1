@@ -59,7 +59,7 @@ namespace StoreProERP.Forms.Master
             txtMobileNo.Clear();
             txtAlternateMobile.Clear();
             txtEmail.Clear();
-            txtGSTIN.Clear();
+            txtTaxRegistrationNumber.Clear();
 
             txtAddressLine1.Clear();
             txtAddressLine2.Clear();
@@ -128,7 +128,7 @@ namespace StoreProERP.Forms.Master
                 "ImagePath",
                 "AddressLine1",
                 "AddressLine2",
-                "GSTIN",
+                "TaxRegistrationNumber",
                 "OpeningBalance");
 
             DataGridViewHelper.SetHeaderText(
@@ -255,7 +255,7 @@ namespace StoreProERP.Forms.Master
                 MobileNo = txtMobileNo.Text.Trim(),
                 AlternateMobileNo = txtAlternateMobile.Text.Trim(),
                 Email = txtEmail.Text.Trim(),
-                GSTIN = txtGSTIN.Text.Trim(),
+                TaxRegistrationNumber = txtTaxRegistrationNumber.Text.Trim(),
                 AddressLine1 = txtAddressLine1.Text.Trim(),
                 AddressLine2 = txtAddressLine2.Text.Trim(),
                 City = txtCity.Text.Trim(),
@@ -346,7 +346,7 @@ namespace StoreProERP.Forms.Master
 
             if (!IsValidMobile(txtMobileNo.Text.Trim()))
             {
-                ShowError("Mobile number must contain exactly 10 digits.");
+                ShowError("Mobile number must be less than 15 digits.");
 
                 txtMobileNo.Focus();
 
@@ -373,15 +373,7 @@ namespace StoreProERP.Forms.Master
 
                 return false;
             }
-
-            if (!IsValidGSTIN(txtGSTIN.Text.Trim()))
-            {
-                ShowError("GSTIN must contain exactly 15 characters.");
-
-                txtGSTIN.Focus();
-
-                return false;
-            }
+            
 
             if (txtCustomerName.Text.Trim().Length < 3)
             {
@@ -418,7 +410,7 @@ namespace StoreProERP.Forms.Master
             txtMobileNo.Text = customer.MobileNo;
             txtAlternateMobile.Text = customer.AlternateMobileNo;
             txtEmail.Text = customer.Email;
-            txtGSTIN.Text = customer.GSTIN;
+            txtTaxRegistrationNumber.Text = customer.TaxRegistrationNumber;
 
             txtAddressLine1.Text = customer.AddressLine1;
             txtAddressLine2.Text = customer.AddressLine2;
@@ -557,7 +549,7 @@ namespace StoreProERP.Forms.Master
 
                 || (c.City ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
 
-                || (c.GSTIN ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+                || (c.TaxRegistrationNumber ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
 
             ).ToList();
 
@@ -600,7 +592,7 @@ namespace StoreProERP.Forms.Master
 
         private bool IsValidMobile(string mobile)
         {
-            if (mobile.Length != 10)
+            if (mobile.Length > 15)
                 return false;
 
             return mobile.All(char.IsDigit);
@@ -613,13 +605,7 @@ namespace StoreProERP.Forms.Master
 
             return pin.All(char.IsDigit);
         }
-        private bool IsValidGSTIN(string gst)
-        {
-            if (string.IsNullOrWhiteSpace(gst))
-                return true;
-
-            return gst.Length == 15;
-        }
+        
 
         protected override bool ProcessCmdKey( ref Message msg, Keys keyData)
         {

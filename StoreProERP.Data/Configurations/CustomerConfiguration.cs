@@ -33,7 +33,7 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(x => x.Email)
             .HasMaxLength(150);
 
-        builder.Property(x => x.GSTIN)
+        builder.Property(x => x.TaxRegistrationNumber)
             .HasMaxLength(20);
 
         builder.Property(x => x.AddressLine1)

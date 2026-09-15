@@ -22,7 +22,7 @@ public class CustomerDto
 
     public string? Email { get; set; }
 
-    public string? GSTIN { get; set; }
+    public string? TaxRegistrationNumber { get; set; }
 
     public string AddressLine1 { get; set; } = string.Empty;
 

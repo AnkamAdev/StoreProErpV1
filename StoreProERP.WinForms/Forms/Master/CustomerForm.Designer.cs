@@ -45,8 +45,8 @@
             txtAlternateMobile = new TextBox();
             lblEmail = new Label();
             txtEmail = new TextBox();
-            lblGSTIN = new Label();
-            txtGSTIN = new TextBox();
+            lblTaxRegistrationNumber = new Label();
+            txtTaxRegistrationNumber = new TextBox();
             picCustomer = new PictureBox();
             btnBrowseImage = new Button();
             btnRemoveImage = new Button();
@@ -161,8 +161,8 @@
             grpCustomerInfo.Controls.Add(txtAlternateMobile);
             grpCustomerInfo.Controls.Add(lblEmail);
             grpCustomerInfo.Controls.Add(txtEmail);
-            grpCustomerInfo.Controls.Add(lblGSTIN);
-            grpCustomerInfo.Controls.Add(txtGSTIN);
+            grpCustomerInfo.Controls.Add(lblTaxRegistrationNumber);
+            grpCustomerInfo.Controls.Add(txtTaxRegistrationNumber);
             grpCustomerInfo.Controls.Add(picCustomer);
             grpCustomerInfo.Controls.Add(btnBrowseImage);
             grpCustomerInfo.Controls.Add(btnRemoveImage);
@@ -297,25 +297,25 @@
             txtEmail.Size = new Size(255, 31);
             txtEmail.TabIndex = 5;
             // 
-            // lblGSTIN
+            // lblTaxRegistrationNumber
             // 
-            lblGSTIN.AutoSize = true;
-            lblGSTIN.Font = new Font("Segoe UI", 9F);
-            lblGSTIN.Location = new Point(21, 225);
-            lblGSTIN.Margin = new Padding(4, 0, 4, 0);
-            lblGSTIN.Name = "lblGSTIN";
-            lblGSTIN.Size = new Size(70, 25);
-            lblGSTIN.TabIndex = 16;
-            lblGSTIN.Text = "GSTIN :";
+            lblTaxRegistrationNumber.AutoSize = true;
+            lblTaxRegistrationNumber.Font = new Font("Segoe UI", 9F);
+            lblTaxRegistrationNumber.Location = new Point(21, 225);
+            lblTaxRegistrationNumber.Margin = new Padding(4, 0, 4, 0);
+            lblTaxRegistrationNumber.Name = "lblTaxRegistrationNumber";
+            lblTaxRegistrationNumber.Size = new Size(214, 25);
+            lblTaxRegistrationNumber.TabIndex = 16;
+            lblTaxRegistrationNumber.Text = "Tax Registration Number :";
             // 
-            // txtGSTIN
+            // txtTaxRegistrationNumber
             // 
-            txtGSTIN.Font = new Font("Segoe UI", 9F);
-            txtGSTIN.Location = new Point(171, 220);
-            txtGSTIN.Margin = new Padding(4, 5, 4, 5);
-            txtGSTIN.Name = "txtGSTIN";
-            txtGSTIN.Size = new Size(227, 31);
-            txtGSTIN.TabIndex = 6;
+            txtTaxRegistrationNumber.Font = new Font("Segoe UI", 9F);
+            txtTaxRegistrationNumber.Location = new Point(243, 225);
+            txtTaxRegistrationNumber.Margin = new Padding(4, 5, 4, 5);
+            txtTaxRegistrationNumber.Name = "txtTaxRegistrationNumber";
+            txtTaxRegistrationNumber.Size = new Size(350, 31);
+            txtTaxRegistrationNumber.TabIndex = 6;
             // 
             // picCustomer
             // 
@@ -759,8 +759,8 @@
         private System.Windows.Forms.TextBox txtAlternateMobile;
         private System.Windows.Forms.Label lblEmail;
         private System.Windows.Forms.TextBox txtEmail;
-        private System.Windows.Forms.Label lblGSTIN;
-        private System.Windows.Forms.TextBox txtGSTIN;
+        private System.Windows.Forms.Label lblTaxRegistrationNumber;
+        private System.Windows.Forms.TextBox txtTaxRegistrationNumber;
         private System.Windows.Forms.PictureBox picCustomer;
         private System.Windows.Forms.Button btnBrowseImage;
         private System.Windows.Forms.Button btnRemoveImage;

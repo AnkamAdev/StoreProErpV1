@@ -28,7 +28,7 @@ public class Customer
     public string? Email { get; set; }
 
     [MaxLength(20)]
-    public string? GSTIN { get; set; }
+    public string? TaxRegistrationNumber { get; set; }
 
     [Required]
     [MaxLength(250)]

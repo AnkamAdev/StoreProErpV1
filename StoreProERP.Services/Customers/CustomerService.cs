@@ -100,7 +100,7 @@ public class CustomerService : ICustomerService
                 MobileNo = c.MobileNo,
                 AlternateMobileNo = c.AlternateMobileNo,
                 Email = c.Email,
-                GSTIN = c.GSTIN,
+                TaxRegistrationNumber = c.TaxRegistrationNumber,
                 AddressLine1 = c.AddressLine1,
                 AddressLine2 = c.AddressLine2,
                 City = c.City,
@@ -131,7 +131,7 @@ public class CustomerService : ICustomerService
                 MobileNo = c.MobileNo,
                 AlternateMobileNo = c.AlternateMobileNo,
                 Email = c.Email,
-                GSTIN = c.GSTIN,
+                TaxRegistrationNumber = c.TaxRegistrationNumber,
                 AddressLine1 = c.AddressLine1,
                 AddressLine2 = c.AddressLine2,
                 City = c.City,
@@ -167,7 +167,7 @@ public class CustomerService : ICustomerService
                 MobileNo = dto.MobileNo.Trim(),
                 AlternateMobileNo = dto.AlternateMobileNo?.Trim(),
                 Email = dto.Email?.Trim(),
-                GSTIN = dto.GSTIN?.Trim(),
+                TaxRegistrationNumber = dto.TaxRegistrationNumber?.Trim(),
                 AddressLine1 = dto.AddressLine1.Trim(),
                 AddressLine2 = dto.AddressLine2?.Trim(),
                 City = dto.City.Trim(),
@@ -209,7 +209,7 @@ public class CustomerService : ICustomerService
         customer.MobileNo = dto.MobileNo.Trim();
         customer.AlternateMobileNo = dto.AlternateMobileNo?.Trim();
         customer.Email = dto.Email?.Trim();
-        customer.GSTIN = dto.GSTIN?.Trim();
+        customer.TaxRegistrationNumber = dto.TaxRegistrationNumber?.Trim();
         customer.AddressLine1 = dto.AddressLine1.Trim();
         customer.AddressLine2 = dto.AddressLine2?.Trim();
         customer.City = dto.City.Trim();
@@ -262,7 +262,7 @@ public class CustomerService : ICustomerService
                 MobileNo = c.MobileNo,
                 AlternateMobileNo = c.AlternateMobileNo,
                 Email = c.Email,
-                GSTIN = c.GSTIN,
+                TaxRegistrationNumber = c.TaxRegistrationNumber,
                 AddressLine1 = c.AddressLine1,
                 AddressLine2 = c.AddressLine2,
                 City = c.City,
