@@ -16,9 +16,9 @@ public class Supplier
 
     public string? Email { get; set; }
 
-    public string? GSTIN { get; set; }
+    public string? TaxRegistrationNumber { get; set; }
 
-    public string? PAN { get; set; }
+    public string? IdentityNumber { get; set; }
 
     public string? AddressLine1 { get; set; }
 

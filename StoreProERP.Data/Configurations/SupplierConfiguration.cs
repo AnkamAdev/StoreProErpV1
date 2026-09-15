@@ -29,11 +29,11 @@ public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.Property(x => x.Email)
             .HasMaxLength(150);
 
-        builder.Property(x => x.GSTIN)
-            .HasMaxLength(15);
+        builder.Property(x => x.TaxRegistrationNumber)
+            .HasMaxLength(30);
 
-        builder.Property(x => x.PAN)
-            .HasMaxLength(10);
+        builder.Property(x => x.IdentityNumber)
+            .HasMaxLength(30);
 
         builder.Property(x => x.PostalCode)
             .HasMaxLength(10);

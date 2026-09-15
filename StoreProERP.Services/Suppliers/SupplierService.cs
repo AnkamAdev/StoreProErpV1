@@ -58,8 +58,8 @@ public class SupplierService : ISupplierService
                 MobileNo = x.MobileNo,
                 AlternateMobileNo = x.AlternateMobileNo,
                 Email = x.Email,
-                GSTIN = x.GSTIN,
-                PAN = x.PAN,
+                TaxRegistrationNumber = x.TaxRegistrationNumber,
+                IdentityNumber = x.IdentityNumber,
                 AddressLine1 = x.AddressLine1,
                 AddressLine2 = x.AddressLine2,
                 City = x.City,
@@ -95,8 +95,8 @@ public class SupplierService : ISupplierService
                 MobileNo = x.MobileNo,
                 AlternateMobileNo = x.AlternateMobileNo,
                 Email = x.Email,
-                GSTIN = x.GSTIN,
-                PAN = x.PAN,
+                TaxRegistrationNumber = x.TaxRegistrationNumber,
+                IdentityNumber = x.IdentityNumber,
                 AddressLine1 = x.AddressLine1,
                 AddressLine2 = x.AddressLine2,
                 City = x.City,
@@ -137,8 +137,8 @@ public class SupplierService : ISupplierService
             MobileNo = dto.MobileNo,
             AlternateMobileNo = dto.AlternateMobileNo,
             Email = dto.Email,
-            GSTIN = dto.GSTIN,
-            PAN = dto.PAN,
+            TaxRegistrationNumber = dto.TaxRegistrationNumber,
+            IdentityNumber = dto.IdentityNumber,
             AddressLine1 = dto.AddressLine1,
             AddressLine2 = dto.AddressLine2,
             City = dto.City,
@@ -176,8 +176,8 @@ public class SupplierService : ISupplierService
         supplier.MobileNo = dto.MobileNo;
         supplier.AlternateMobileNo = dto.AlternateMobileNo;
         supplier.Email = dto.Email;
-        supplier.GSTIN = dto.GSTIN;
-        supplier.PAN = dto.PAN;
+        supplier.TaxRegistrationNumber = dto.TaxRegistrationNumber;
+        supplier.IdentityNumber = dto.IdentityNumber;
         supplier.AddressLine1 = dto.AddressLine1;
         supplier.AddressLine2 = dto.AddressLine2;
         supplier.City = dto.City;

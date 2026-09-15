@@ -25,7 +25,7 @@ public static class ValidationHelper
         if (string.IsNullOrWhiteSpace(mobile))
             return false;
 
-        return mobile.Length == 10 &&
+        return mobile.Length <= 15 &&
                mobile.All(char.IsDigit);
     }
 
@@ -37,13 +37,7 @@ public static class ValidationHelper
         return postalCode.All(char.IsDigit);
     }
 
-    public static bool IsValidGSTIN(string? gstin)
-    {
-        if (string.IsNullOrWhiteSpace(gstin))
-            return true;
-
-        return gstin.Length == 15;
-    }
+    
 
     public static bool HasMinimumLength(string? value, int length)
     {

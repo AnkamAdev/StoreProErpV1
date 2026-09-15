@@ -114,8 +114,10 @@ namespace StoreProERP.Forms.Master
 
                 Email = txtEmail.Text.Trim(),
 
-                GSTIN = txtGSTIN.Text.Trim(),
-                PAN = txtPAN.Text.Trim(),
+                TaxRegistrationNumber = string.IsNullOrWhiteSpace( txtTaxRegistrationNumber.Text)
+                                        ? null : txtTaxRegistrationNumber.Text.Trim(),
+                IdentityNumber = string.IsNullOrWhiteSpace( txtIdentityNumber.Text)
+                                        ? null  : txtIdentityNumber.Text.Trim(),
 
                 AddressLine1 = txtAddressLine1.Text.Trim(),
                 AddressLine2 = txtAddressLine2.Text.Trim(),
@@ -180,12 +182,7 @@ namespace StoreProERP.Forms.Master
                 return false;
             }
 
-            if (!ValidationHelper.IsValidGSTIN(txtGSTIN.Text))
-            {
-                MessageBoxHelper.ShowError("GSTIN should contain 15 characters.");
-                txtGSTIN.Focus();
-                return false;
-            }
+            
 
             if (!ValidationHelper.IsValidPostalCode(txtPostalCode.Text))
             {
@@ -223,9 +220,9 @@ namespace StoreProERP.Forms.Master
 
                     || (s.City ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
 
-                    || (s.GSTIN ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || (s.TaxRegistrationNumber ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
 
-                    || (s.PAN ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || (s.IdentityNumber ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
 
                     || (s.BankName ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
 
@@ -249,8 +246,8 @@ namespace StoreProERP.Forms.Master
 
             txtEmail.Clear();
 
-            txtGSTIN.Clear();
-            txtPAN.Clear();
+            txtTaxRegistrationNumber.Clear();
+            txtIdentityNumber.Clear();
 
             txtAddressLine1.Clear();
             txtAddressLine2.Clear();
@@ -353,8 +350,8 @@ namespace StoreProERP.Forms.Master
 
             txtEmail.Text = supplier.Email;
 
-            txtGSTIN.Text = supplier.GSTIN;
-            txtPAN.Text = supplier.PAN;
+            txtTaxRegistrationNumber.Text = supplier.TaxRegistrationNumber ?? string.Empty; ;
+            txtIdentityNumber.Text = supplier.IdentityNumber    ?? string.Empty;
 
             txtAddressLine1.Text = supplier.AddressLine1;
             txtAddressLine2.Text = supplier.AddressLine2;

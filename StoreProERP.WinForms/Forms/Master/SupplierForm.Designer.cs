@@ -45,10 +45,10 @@
             txtAlternateMobile = new TextBox();
             lblEmail = new Label();
             txtEmail = new TextBox();
-            lblGSTIN = new Label();
-            txtGSTIN = new TextBox();
-            lblPAN = new Label();
-            txtPAN = new TextBox();
+            lblTaxRegistrationNumber = new Label();
+            txtTaxRegistrationNumber = new TextBox();
+            lblIdentityNumber = new Label();
+            txtIdentityNumber = new TextBox();
             grpAddress = new GroupBox();
             lblAddressLine1 = new Label();
             txtAddressLine1 = new TextBox();
@@ -176,10 +176,10 @@
             grpSupplierInfo.Controls.Add(txtAlternateMobile);
             grpSupplierInfo.Controls.Add(lblEmail);
             grpSupplierInfo.Controls.Add(txtEmail);
-            grpSupplierInfo.Controls.Add(lblGSTIN);
-            grpSupplierInfo.Controls.Add(txtGSTIN);
-            grpSupplierInfo.Controls.Add(lblPAN);
-            grpSupplierInfo.Controls.Add(txtPAN);
+            grpSupplierInfo.Controls.Add(lblTaxRegistrationNumber);
+            grpSupplierInfo.Controls.Add(txtTaxRegistrationNumber);
+            grpSupplierInfo.Controls.Add(lblIdentityNumber);
+            grpSupplierInfo.Controls.Add(txtIdentityNumber);
             grpSupplierInfo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             grpSupplierInfo.Location = new Point(21, 17);
             grpSupplierInfo.Margin = new Padding(4, 5, 4, 5);
@@ -268,14 +268,14 @@
             txtMobileNo.Location = new Point(171, 106);
             txtMobileNo.Margin = new Padding(4, 5, 4, 5);
             txtMobileNo.Name = "txtMobileNo";
-            txtMobileNo.Size = new Size(227, 31);
+            txtMobileNo.Size = new Size(185, 31);
             txtMobileNo.TabIndex = 3;
             // 
             // lblAlternateMobile
             // 
             lblAlternateMobile.AutoSize = true;
             lblAlternateMobile.Font = new Font("Segoe UI", 9F);
-            lblAlternateMobile.Location = new Point(443, 111);
+            lblAlternateMobile.Location = new Point(371, 111);
             lblAlternateMobile.Margin = new Padding(4, 0, 4, 0);
             lblAlternateMobile.Name = "lblAlternateMobile";
             lblAlternateMobile.Size = new Size(92, 25);
@@ -285,17 +285,17 @@
             // txtAlternateMobile
             // 
             txtAlternateMobile.Font = new Font("Segoe UI", 9F);
-            txtAlternateMobile.Location = new Point(593, 106);
+            txtAlternateMobile.Location = new Point(471, 108);
             txtAlternateMobile.Margin = new Padding(4, 5, 4, 5);
             txtAlternateMobile.Name = "txtAlternateMobile";
-            txtAlternateMobile.Size = new Size(255, 31);
+            txtAlternateMobile.Size = new Size(192, 31);
             txtAlternateMobile.TabIndex = 4;
             // 
             // lblEmail
             // 
             lblEmail.AutoSize = true;
             lblEmail.Font = new Font("Segoe UI", 9F);
-            lblEmail.Location = new Point(20, 148);
+            lblEmail.Location = new Point(708, 112);
             lblEmail.Margin = new Padding(4, 0, 4, 0);
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(63, 25);
@@ -305,51 +305,51 @@
             // txtEmail
             // 
             txtEmail.Font = new Font("Segoe UI", 9F);
-            txtEmail.Location = new Point(170, 143);
+            txtEmail.Location = new Point(779, 106);
             txtEmail.Margin = new Padding(4, 5, 4, 5);
             txtEmail.Name = "txtEmail";
-            txtEmail.Size = new Size(227, 31);
+            txtEmail.Size = new Size(264, 31);
             txtEmail.TabIndex = 5;
             // 
-            // lblGSTIN
+            // lblTaxRegistrationNumber
             // 
-            lblGSTIN.AutoSize = true;
-            lblGSTIN.Font = new Font("Segoe UI", 9F);
-            lblGSTIN.Location = new Point(442, 148);
-            lblGSTIN.Margin = new Padding(4, 0, 4, 0);
-            lblGSTIN.Name = "lblGSTIN";
-            lblGSTIN.Size = new Size(70, 25);
-            lblGSTIN.TabIndex = 16;
-            lblGSTIN.Text = "GSTIN :";
+            lblTaxRegistrationNumber.AutoSize = true;
+            lblTaxRegistrationNumber.Font = new Font("Segoe UI", 9F);
+            lblTaxRegistrationNumber.Location = new Point(20, 148);
+            lblTaxRegistrationNumber.Margin = new Padding(4, 0, 4, 0);
+            lblTaxRegistrationNumber.Name = "lblTaxRegistrationNumber";
+            lblTaxRegistrationNumber.Size = new Size(214, 25);
+            lblTaxRegistrationNumber.TabIndex = 16;
+            lblTaxRegistrationNumber.Text = "Tax Registration Number :";
             // 
-            // txtGSTIN
+            // txtTaxRegistrationNumber
             // 
-            txtGSTIN.Font = new Font("Segoe UI", 9F);
-            txtGSTIN.Location = new Point(513, 143);
-            txtGSTIN.Margin = new Padding(4, 5, 4, 5);
-            txtGSTIN.Name = "txtGSTIN";
-            txtGSTIN.Size = new Size(170, 31);
-            txtGSTIN.TabIndex = 6;
+            txtTaxRegistrationNumber.Font = new Font("Segoe UI", 9F);
+            txtTaxRegistrationNumber.Location = new Point(249, 148);
+            txtTaxRegistrationNumber.Margin = new Padding(4, 5, 4, 5);
+            txtTaxRegistrationNumber.Name = "txtTaxRegistrationNumber";
+            txtTaxRegistrationNumber.Size = new Size(334, 31);
+            txtTaxRegistrationNumber.TabIndex = 6;
             // 
-            // lblPAN
+            // lblIdentityNumber
             // 
-            lblPAN.AutoSize = true;
-            lblPAN.Font = new Font("Segoe UI", 9F);
-            lblPAN.Location = new Point(706, 148);
-            lblPAN.Margin = new Padding(4, 0, 4, 0);
-            lblPAN.Name = "lblPAN";
-            lblPAN.Size = new Size(55, 25);
-            lblPAN.TabIndex = 17;
-            lblPAN.Text = "PAN :";
+            lblIdentityNumber.AutoSize = true;
+            lblIdentityNumber.Font = new Font("Segoe UI", 9F);
+            lblIdentityNumber.Location = new Point(613, 151);
+            lblIdentityNumber.Margin = new Padding(4, 0, 4, 0);
+            lblIdentityNumber.Name = "lblIdentityNumber";
+            lblIdentityNumber.Size = new Size(151, 25);
+            lblIdentityNumber.TabIndex = 17;
+            lblIdentityNumber.Text = "Identity Number :";
             // 
-            // txtPAN
+            // txtIdentityNumber
             // 
-            txtPAN.Font = new Font("Segoe UI", 9F);
-            txtPAN.Location = new Point(770, 143);
-            txtPAN.Margin = new Padding(4, 5, 4, 5);
-            txtPAN.Name = "txtPAN";
-            txtPAN.Size = new Size(170, 31);
-            txtPAN.TabIndex = 7;
+            txtIdentityNumber.Font = new Font("Segoe UI", 9F);
+            txtIdentityNumber.Location = new Point(779, 148);
+            txtIdentityNumber.Margin = new Padding(4, 5, 4, 5);
+            txtIdentityNumber.Name = "txtIdentityNumber";
+            txtIdentityNumber.Size = new Size(264, 31);
+            txtIdentityNumber.TabIndex = 7;
             // 
             // grpAddress
             // 
@@ -565,7 +565,7 @@
             // txtBankName
             // 
             txtBankName.Font = new Font("Segoe UI", 9F);
-            txtBankName.Location = new Point(171, 27);
+            txtBankName.Location = new Point(185, 29);
             txtBankName.Margin = new Padding(4, 5, 4, 5);
             txtBankName.Name = "txtBankName";
             txtBankName.Size = new Size(313, 31);
@@ -585,7 +585,7 @@
             // txtAccountNumber
             // 
             txtAccountNumber.Font = new Font("Segoe UI", 9F);
-            txtAccountNumber.Location = new Point(171, 66);
+            txtAccountNumber.Location = new Point(185, 66);
             txtAccountNumber.Margin = new Padding(4, 5, 4, 5);
             txtAccountNumber.Name = "txtAccountNumber";
             txtAccountNumber.Size = new Size(313, 31);
@@ -605,7 +605,7 @@
             // txtIFSCCode
             // 
             txtIFSCCode.Font = new Font("Segoe UI", 9F);
-            txtIFSCCode.Location = new Point(178, 107);
+            txtIFSCCode.Location = new Point(185, 107);
             txtIFSCCode.Margin = new Padding(4, 5, 4, 5);
             txtIFSCCode.Name = "txtIFSCCode";
             txtIFSCCode.Size = new Size(213, 31);
@@ -889,10 +889,10 @@
         private System.Windows.Forms.TextBox txtAlternateMobile;
         private System.Windows.Forms.Label lblEmail;
         private System.Windows.Forms.TextBox txtEmail;
-        private System.Windows.Forms.Label lblGSTIN;
-        private System.Windows.Forms.TextBox txtGSTIN;
-        private System.Windows.Forms.Label lblPAN;
-        private System.Windows.Forms.TextBox txtPAN;
+        private System.Windows.Forms.Label lblTaxRegistrationNumber;
+        private System.Windows.Forms.TextBox txtTaxRegistrationNumber;
+        private System.Windows.Forms.Label lblIdentityNumber;
+        private System.Windows.Forms.TextBox txtIdentityNumber;
         private System.Windows.Forms.GroupBox grpAddress;
         private System.Windows.Forms.Label lblAddressLine1;
         private System.Windows.Forms.TextBox txtAddressLine1;
