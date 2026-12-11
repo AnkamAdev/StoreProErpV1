@@ -56,9 +56,4 @@ git clone https://github.com/AnkamAdev/StoreProErp.git
 
   
 ---  
-**Author**  
-**Lakshmi Narayana Ankam**  
-   
- Senior Full-Stack .NET & SQL Developer  
-- GitHub: [@AnkamAdev](https://github.com/AnkamAdev "https://github.com/AnkamAdev")  
-- Email: [ankam1701@gmail.com](mailto:ankam1701@gmail.com "mailto:ankam1701@gmail.com")  
+
