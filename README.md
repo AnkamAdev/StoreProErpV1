@@ -13,7 +13,7 @@
 **Technology Stack**  
 - **Application Framework:** .NET Core / C# (Windows Desktop — WinForms)  
 - **Database:** Microsoft SQL Server (T-SQL, Stored Procedures, Views, Triggers, Functions)  
-- **Data Access:** Entity Framework Core  
+- **Data Access:** Entity Framework Core -  code first
 - **IDE & Version Control:** Visual Studio, Git & GitHub  
   
 ---  
